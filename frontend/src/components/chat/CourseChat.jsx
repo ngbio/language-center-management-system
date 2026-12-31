@@ -114,12 +114,6 @@ export function Thread({ room, teacher, courseUrl }) {
           return next.length ? [...previous, ...next] : previous;
         });
         setOlder(prev => prev ?? (page.length === 40));
-        const last = page.at(-1);
-        if (last && last.role !== role && atBottom.current && !document.hidden && lastRead.current !== last.id) {
-          await authApis().post(base + "/read/" + last.id);
-          lastRead.current = last.id;
-          window.dispatchEvent(new Event("learning-chat-update"));
-        }
       } catch (e) {
         if (active) handleFailure(e);
       } finally {
@@ -128,11 +122,44 @@ export function Thread({ room, teacher, courseUrl }) {
     }
     refresh();
     return () => { active = false; clearTimeout(timer); };
-  }, [base, role, url, version, blocked]);
+  }, [url, version, blocked]);
 
   useEffect(() => {
     if (atBottom.current && log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [messages]);
+
+  const latest = messages?.at(-1);
+  useEffect(() => {
+    const article = log.current?.lastElementChild;
+    if (!article || !latest || latest.role === role || lastRead.current === latest.id) return;
+    let active = true;
+    let pending = false;
+    async function markVisibleRead() {
+      if (!active || pending || document.hidden || !atBottom.current || lastRead.current === latest.id) return;
+      const bounds = article.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.bottom > window.innerHeight) return;
+      pending = true;
+      try {
+        await authApis().post(base + "/read/" + latest.id);
+        lastRead.current = latest.id;
+        window.dispatchEvent(new Event("learning-chat-update"));
+      } catch (e) {
+        if (active) handleFailure(e);
+      } finally {
+        pending = false;
+      }
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) markVisibleRead();
+    });
+    observer.observe(article.lastElementChild);
+    document.addEventListener("visibilitychange", markVisibleRead);
+    return () => {
+      active = false;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", markVisibleRead);
+    };
+  }, [base, latest, role, version]);
 
   async function loadOlder() {
     setLoadingOlder(true);
