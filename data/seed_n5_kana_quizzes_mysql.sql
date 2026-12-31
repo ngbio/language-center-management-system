@@ -19,9 +19,9 @@ START TRANSACTION;
 
 
     -- Dùng mã JA giống các seed N5 hiện có; không thay đổi catalog có sẵn.
-    SET @v_language_id = (SELECT id FROM language WHERE language_code = 'JA');
+    SET @v_language_id = (SELECT id FROM language WHERE language_code = 'JA' AND status = 'ACTIVE');
 
-    SET @v_level_id = (SELECT id FROM level WHERE language_id = @v_language_id AND level_code = 'N5');
+    SET @v_level_id = (SELECT id FROM level WHERE language_id = @v_language_id AND level_code = 'N5' AND status = 'ACTIVE');
 
     INSERT INTO course (
         level_id, course_code, course_name, slug, short_description, description,
