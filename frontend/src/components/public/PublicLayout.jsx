@@ -8,9 +8,9 @@ import {
   clearSession,
   isTokenActive,
 } from "../../utils/authSession";
-import StudentChatBubble from "../chat/StudentChatBubble";
 import { disconnectFirebaseChat } from "../../services/firebaseChat";
 import StudentNotificationBell from "../notifications/StudentNotificationBell";
+import { useLearningInbox } from "../chat/useLearningInbox";
 
 export default function PublicLayout() {
   const navigate = useNavigate();
@@ -51,6 +51,9 @@ export default function PublicLayout() {
     isTokenActive(session.token) && ["STUDENT", "TEACHER", "ADMIN", "CONSULTANT"].includes(session.role);
   const publicAuthenticated =
     sessionAuthenticated && ["STUDENT", "TEACHER", "ADMIN", "CONSULTANT"].includes(session.role);
+  const canChat = sessionAuthenticated && ["STUDENT", "TEACHER"].includes(session.role);
+  const inbox = useLearningInbox(canChat ? session.token : null);
+  const unread = inbox.rooms.filter(room => room.unread).length;
 
   useEffect(() => {
     const updateHeader = () => setHeaderScrolled(window.scrollY > 24);
@@ -105,6 +108,13 @@ export default function PublicLayout() {
             <NavLink to="/khoa-hoc" onClick={() => setMobileMenuOpen(false)}>Khóa học</NavLink>
             <NavLink to="/ngon-ngu" onClick={() => setMobileMenuOpen(false)}>Ngôn ngữ</NavLink>
             <NavLink to="/lop-hoc" onClick={() => setMobileMenuOpen(false)}>Lớp đang mở</NavLink>
+            {canChat && <NavLink to="/tin-nhan-hoc-tap" className="cc-nav" onClick={() => setMobileMenuOpen(false)}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <path d="M5 18 3 22V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5Z" /><path d="M7 8h10m-10 5h6" />
+              </svg>
+              Tin nhắn học tập
+              {unread > 0 && <b aria-label={unread + " cuộc trò chuyện chưa đọc"}>{unread}</b>}
+            </NavLink>}
           </nav>
           <Link className="public-center-name" to="/">Lingua Center</Link>
           <div className="public-nav-actions">
@@ -178,9 +188,8 @@ export default function PublicLayout() {
         )}
       </header>
 
-      <main><Outlet /></main>
+      <main><Outlet context={{ inbox, canChat, role: session.role }} /></main>
 
-      {sessionAuthenticated && session.role === "STUDENT" && <StudentChatBubble />}
 
       <footer className="public-footer">
         <div className="public-container footer-grid">

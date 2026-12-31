@@ -1,3 +1,4 @@
+import CourseChat from "../../components/chat/CourseChat";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api, { authApis, endpoints } from "../../configs/Apis";
@@ -33,6 +34,7 @@ function LearningCourse({ courseId, student }) {
       <aside className="learning-sidebar">
         <Link className="public-brand learning-brand" to="/"><span className="public-brand-mark">LC</span><span><strong>Lingua Center</strong><small>Không gian học tập</small></span></Link>
         <Link className="learning-back" to="/khoa-hoc">← Trở về khóa học</Link>
+        {student && course && <CourseChat courseId={courseId} title={course.title} />}
         <SeasonalAccent />
         <nav aria-label="Danh sách bài học">
         {course?.sections.map((section, sectionIndex) => <section key={section.id}>

@@ -17,6 +17,7 @@ import RefundManagementScreen from "./screens/admin/refunds/RefundManagementScre
 import CourseDetailScreen from "./screens/public/CourseDetailScreen";
 import HomeScreen from "./screens/public/HomeScreen";
 import MyCoursesScreen from "./screens/public/MyCoursesScreen";
+import LearningMessagesScreen from "./screens/public/LearningMessagesScreen";
 import MyClassesScreen from "./screens/public/MyClassesScreen";
 import EnrollmentHistoryScreen from "./screens/public/EnrollmentHistoryScreen";
 import StudentLoginScreen from "./screens/public/StudentLoginScreen";
@@ -64,6 +65,7 @@ function App() {
         <Route path="/khoa-hoc/:slug" element={<CourseDetailScreen />} />
         <Route path="/on-tap/:courseId" element={<LearningScreen />} />
         <Route path="/khoa-hoc-cua-toi" element={<MyCoursesScreen />} />
+        <Route path="/tin-nhan-hoc-tap" element={<LearningMessagesScreen />} />
         <Route path="/lop-hoc-cua-toi" element={<MyClassesScreen />} />
         <Route path="/lich-su-dang-ky" element={<EnrollmentHistoryScreen />} />
         <Route path="/thong-tin-ca-nhan" element={<StudentProfileScreen />} />

@@ -22,10 +22,10 @@ USE LanguageCenterDB;
 START TRANSACTION;
 
 -- Existing master data created by database_language_center_mysql.sql.
-SELECT id INTO @role_admin FROM role WHERE role_code = 'ADMIN';
-SELECT id INTO @role_consultant FROM role WHERE role_code = 'CONSULTANT';
-SELECT id INTO @role_teacher FROM role WHERE role_code = 'TEACHER';
-SELECT id INTO @role_student FROM role WHERE role_code = 'STUDENT';
+SET @role_admin = (SELECT id FROM role WHERE role_code = 'ADMIN');
+SET @role_consultant = (SELECT id FROM role WHERE role_code = 'CONSULTANT');
+SET @role_teacher = (SELECT id FROM role WHERE role_code = 'TEACHER');
+SET @role_student = (SELECT id FROM role WHERE role_code = 'STUDENT');
 
 -- Users
 INSERT INTO `user` (
@@ -61,11 +61,11 @@ INSERT INTO `user` (
  'Đặng Quốc Bảo', 'student3@languagecenter.local', '0903000003',
  'Quận Tân Bình, Thành phố Hồ Chí Minh', 'INACTIVE', NOW(), NOW());
 
-SELECT id INTO @user_teacher_1 FROM `user` WHERE email = 'teacher1@languagecenter.local';
-SELECT id INTO @user_teacher_2 FROM `user` WHERE email = 'teacher2@languagecenter.local';
-SELECT id INTO @user_student_1 FROM `user` WHERE email = 'student1@languagecenter.local';
-SELECT id INTO @user_student_2 FROM `user` WHERE email = 'student2@languagecenter.local';
-SELECT id INTO @user_student_3 FROM `user` WHERE email = 'student3@languagecenter.local';
+SET @user_teacher_1 = (SELECT id FROM `user` WHERE email = 'teacher1@languagecenter.local');
+SET @user_teacher_2 = (SELECT id FROM `user` WHERE email = 'teacher2@languagecenter.local');
+SET @user_student_1 = (SELECT id FROM `user` WHERE email = 'student1@languagecenter.local');
+SET @user_student_2 = (SELECT id FROM `user` WHERE email = 'student2@languagecenter.local');
+SET @user_student_3 = (SELECT id FROM `user` WHERE email = 'student3@languagecenter.local');
 
 -- Teacher and student profiles
 INSERT INTO teacher (
@@ -83,20 +83,16 @@ INSERT INTO student (
 (@user_student_2, 'HV000002', '2003-09-21', 'FEMALE', NULL),
 (@user_student_3, 'HV000003', '2001-12-03', 'OTHER', NULL);
 
-SELECT id INTO @teacher_1 FROM teacher WHERE teacher_code = 'GV000001';
-SELECT id INTO @teacher_2 FROM teacher WHERE teacher_code = 'GV000002';
-SELECT id INTO @student_1 FROM student WHERE student_code = 'HV000001';
-SELECT id INTO @student_2 FROM student WHERE student_code = 'HV000002';
-SELECT id INTO @student_3 FROM student WHERE student_code = 'HV000003';
+SET @teacher_1 = (SELECT id FROM teacher WHERE teacher_code = 'GV000001');
+SET @teacher_2 = (SELECT id FROM teacher WHERE teacher_code = 'GV000002');
+SET @student_1 = (SELECT id FROM student WHERE student_code = 'HV000001');
+SET @student_2 = (SELECT id FROM student WHERE student_code = 'HV000002');
+SET @student_3 = (SELECT id FROM student WHERE student_code = 'HV000003');
 
 -- Courses use level IDs resolved by language and level codes.
-SELECT lv.id INTO @level_en_a1
-FROM level lv JOIN language lg ON lg.id = lv.language_id
-WHERE lg.language_code = 'EN' AND lv.level_code = 'A1';
+SET @level_en_a1 = (SELECT lv.id FROM level lv JOIN language lg ON lg.id = lv.language_id WHERE lg.language_code = 'EN' AND lv.level_code = 'A1');
 
-SELECT lv.id INTO @level_ja_n5
-FROM level lv JOIN language lg ON lg.id = lv.language_id
-WHERE lg.language_code = 'JA' AND lv.level_code = 'N5';
+SET @level_ja_n5 = (SELECT lv.id FROM level lv JOIN language lg ON lg.id = lv.language_id WHERE lg.language_code = 'JA' AND lv.level_code = 'N5');
 
 INSERT INTO course (
     level_id, course_code, course_name, slug, description, tuition_fee,
@@ -110,18 +106,16 @@ INSERT INTO course (
  'Nhập môn tiếng Nhật, bảng chữ cái và ngữ pháp N5.',
  3800000, 28, 56, 'ACTIVE', 'PUBLISHED', NOW(), TRUE, NOW(), NOW());
 
-SELECT id INTO @course_en_a1 FROM course WHERE course_code = 'EN-A1-COM';
-SELECT id INTO @course_ja_n5 FROM course WHERE course_code = 'JA-N5-STD';
+SET @course_en_a1 = (SELECT id FROM course WHERE course_code = 'EN-A1-COM');
+SET @course_ja_n5 = (SELECT id FROM course WHERE course_code = 'JA-N5-STD');
 
 -- Public curriculum for the Japanese N5 course.
 INSERT INTO course_section (course_id, title, description, display_order) VALUES
 (@course_ja_n5, 'Nhập môn tiếng Nhật', 'Làm quen với chữ viết và cách phát âm.', 1),
 (@course_ja_n5, 'Ngữ pháp và giao tiếp N5', 'Các mẫu câu và tình huống giao tiếp cơ bản.', 2);
 
-SELECT id INTO @section_ja_n5_intro
-FROM course_section WHERE course_id = @course_ja_n5 AND display_order = 1;
-SELECT id INTO @section_ja_n5_grammar
-FROM course_section WHERE course_id = @course_ja_n5 AND display_order = 2;
+SET @section_ja_n5_intro = (SELECT id FROM course_section WHERE course_id = @course_ja_n5 AND display_order = 1);
+SET @section_ja_n5_grammar = (SELECT id FROM course_section WHERE course_id = @course_ja_n5 AND display_order = 2);
 
 INSERT INTO course_content (
     section_id, title, summary, content_html, content_type,
@@ -145,8 +139,8 @@ INSERT INTO room (room_code, room_name, capacity, location, status) VALUES
 ('P201', 'Phòng 201', 30, 'Tầng 2 - Cơ sở chính', 'ACTIVE'),
 ('LAB01', 'Phòng Lab 01', 18, 'Tầng 3 - Cơ sở chính', 'MAINTENANCE');
 
-SELECT id INTO @room_101 FROM room WHERE room_code = 'P101';
-SELECT id INTO @room_102 FROM room WHERE room_code = 'P102';
+SET @room_101 = (SELECT id FROM room WHERE room_code = 'P101');
+SET @room_102 = (SELECT id FROM room WHERE room_code = 'P102');
 
 -- Course classes with dates relative to the day the seed is executed.
 INSERT INTO courseclass (
@@ -160,8 +154,8 @@ INSERT INTO courseclass (
  DATE_ADD(CURRENT_DATE, INTERVAL 14 DAY), DATE_ADD(CURRENT_DATE, INTERVAL 112 DAY),
  18, 3800000, 'DRAFT', NOW(), NOW());
 
-SELECT id INTO @class_en_a1 FROM courseclass WHERE class_code = 'EN-A1-OPEN-01';
-SELECT id INTO @class_ja_n5 FROM courseclass WHERE class_code = 'JA-N5-DRAFT-01';
+SET @class_en_a1 = (SELECT id FROM courseclass WHERE class_code = 'EN-A1-OPEN-01');
+SET @class_ja_n5 = (SELECT id FROM courseclass WHERE class_code = 'JA-N5-DRAFT-01');
 
 -- day_of_week: 1 = Monday, ..., 7 = Sunday.
 INSERT INTO classschedule (
@@ -186,13 +180,9 @@ INSERT INTO enrollment (
 (@student_2, @class_en_a1, DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 1 DAY), 3200000,
  'CONFIRMED', 'PENDING', DATE_SUB(NOW(), INTERVAL 1 DAY), NULL, NULL);
 
-SELECT id INTO @enrollment_student_1_a1
-FROM enrollment
-WHERE student_id = @student_1 AND course_class_id = @class_en_a1;
+SET @enrollment_student_1_a1 = (SELECT id FROM enrollment WHERE student_id = @student_1 AND course_class_id = @class_en_a1);
 
-SELECT id INTO @enrollment_student_2_a1
-FROM enrollment
-WHERE student_id = @student_2 AND course_class_id = @class_en_a1;
+SET @enrollment_student_2_a1 = (SELECT id FROM enrollment WHERE student_id = @student_2 AND course_class_id = @class_en_a1);
 
 -- Payments. successful_enrollment_id is generated automatically by MySQL.
 INSERT INTO payment (

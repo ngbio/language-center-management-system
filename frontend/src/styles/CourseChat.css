@@ -1,0 +1,84 @@
+.course-chat-trigger, .course-chat button {
+  font: inherit;
+  font-weight: 650;
+  background: #e5f4f1;
+  color: #105b59;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+.course-chat-trigger { margin-top: 10px; font-size: 14px; }
+.course-chat-trigger:hover, .course-chat button:hover { background: #cbece6; }
+.course-chat {
+  margin: auto; padding: 0; border: none; border-radius: 20px; color: #18304a;
+  width: min(540px, 94vw); max-height: 90dvh; box-shadow: 0 24px 90px #00132944;
+}
+.course-chat[open] { display: flex; flex-direction: column; }
+.course-chat::backdrop { background: #14273180; }
+.course-chat header, .course-chat form, .cc-picker {
+  display: flex; align-items: center; gap: 10px; padding: 16px 20px; justify-content: space-between;
+}
+.course-chat header { background: #113b46; color: white; }
+.course-chat header small { letter-spacing: .12em; color: #ace6d9; }
+.course-chat h2 { font-size: 19px; margin: 4px 0 0; color: inherit; }
+.course-chat header button { font-size: 24px; padding: 3px 12px; }
+.course-chat p { padding: 18px; margin: 0; font-size: 14px; line-height: 1.6; }
+.course-chat [role=alert] { color: #902c22; }
+.cc-picker { flex-direction: column; padding-bottom: 0; }
+.course-chat :is(input,select,textarea) {
+  min-width: 0; width: 100%; padding: 10px; border-radius: 10px; color: inherit;
+  background: white; border: 1px solid #c4d5dc; font: inherit; box-sizing: border-box;
+}
+.cc-partner { padding: 12px 20px; font-size: 14px; }
+.cc-log { height: min(42dvh, 435px); overflow: auto; background: #f2f6f7; padding: 16px; }
+.cc-log article {
+  width: fit-content; max-width: 82%; margin: 8px 0; padding: 10px 14px;
+  white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 15px 15px 15px 3px; background: white;
+}
+.cc-log small { display: block; font-size: 11px; opacity: .8; margin-top: 4px; }
+.cc-log .cc-mine, .course-chat form button { background: #12645f; color: white; }
+.cc-log .cc-mine { margin-left: auto; border-radius: 15px 15px 3px; }
+.course-chat form textarea { resize: none; }
+.course-chat button:disabled { opacity: .55; cursor: default; }
+.course-chat form button:hover { background: #124e50; }
+.public-main-nav .cc-nav { display: inline-flex; align-items: center; gap: 5px; }
+.cc-nav b, .cc-inbox aside b {
+  background: #b9343c; color: white; padding: 2px 6px; border-radius: 12px; font-size: 11px;
+}
+@media (min-width:1101px) and (max-width:1340px) {
+  .public-header .public-nav:has(.cc-nav) { grid-template-columns: auto auto 1fr; gap: 14px; }
+  .public-header .public-main-nav:has(.cc-nav) { gap: 12px; }
+}
+.cc-page { padding-block: calc(var(--public-header-space, 90px) + 36px) 60px; }
+.cc-page h1 { font-size: clamp(26px, 4vw, 38px); margin: 0; }
+.cc-page > p { margin: 12px 0 24px; line-height: 1.6; }
+.cc-inbox {
+  display: grid; grid-template-columns: minmax(260px, 32%) minmax(0, 1fr);
+  border: 1px solid #d4e2e5; border-radius: 20px; overflow: hidden; background: white; color: #17374a;
+}
+.cc-inbox aside { overflow: auto; max-height: 68dvh; padding: 16px; border-right: 1px solid #d4e2e5; }
+.cc-inbox aside input {
+  border: 1px solid #c6d5dc; border-radius: 10px; width: 100%; font: inherit; padding: 10px;
+  color: #17374a; background: white; box-sizing: border-box;
+}
+.cc-inbox aside h2 { margin: 18px 8px 6px; font-size: 15px; color: #11645c; }
+.cc-inbox aside button {
+  background: transparent; text-align: left; border-radius: 12px; cursor: pointer;
+  padding: 10px; color: inherit; border: 0; width: 100%; font: inherit; overflow-wrap: anywhere;
+}
+.cc-inbox aside button:hover, .cc-inbox aside button[aria-pressed=true] { background: #e5f4f1; }
+.cc-inbox aside small { display: block; margin-top: 4px; color: #506577; }
+.cc-inbox aside b { margin-left: 8px; }
+.cc-inbox .cc-active {
+  display: flex; flex-direction: column; width: 100%; max-height: none; box-shadow: none;
+  margin: 0; border-radius: 0; background: white; min-height: 48dvh;
+}
+.cc-active .cc-log { flex: 1 1 auto; min-height: 170px; }
+.cc-active > p:only-child { margin: auto; color: #506577; }
+@media (max-width:720px) {
+  .cc-inbox { display: block; }
+  .cc-inbox aside { max-height: 29dvh; border-bottom: 1px solid #d4e2e5; }
+  .cc-inbox .cc-active { min-height: 140px; }
+  .cc-active .cc-log { height: 32dvh; }
+}

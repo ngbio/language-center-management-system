@@ -11,6 +11,18 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 public interface CourseRepository
     extends JpaRepository<Course, Integer>, JpaSpecificationExecutor<Course> {
 
+  interface FreeCourse {
+    Integer getId();
+    String getCourseName();
+  }
+
+  @org.springframework.data.jpa.repository.Query("""
+      select c.id as id, c.courseName as courseName from Course c
+      where c.id in :ids and c.tuitionFee = 0 and c.status = 'ACTIVE'
+        and c.publicationStatus = 'PUBLISHED'
+      """)
+  java.util.List<FreeCourse> publishedFreeCourses(@org.springframework.data.repository.query.Param("ids") java.util.Set<Integer> ids);
+
   Optional<Course> findByCourseCodeIgnoreCase(String courseCode);
 
   Optional<Course> findBySlugAndStatusAndPublicationStatus(

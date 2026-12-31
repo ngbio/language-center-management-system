@@ -28,7 +28,7 @@ START TRANSACTION;
 -- ============================================================
 -- 1. GIÁO VIÊN MỚI
 -- ============================================================
-SELECT id INTO @role_teacher FROM role WHERE role_code = 'TEACHER';
+SET @role_teacher = (SELECT id FROM role WHERE role_code = 'TEACHER');
 
 INSERT INTO `user` (
     role_id, username, password_hash, full_name, email,
@@ -49,9 +49,9 @@ INSERT INTO `user` (
  'Phạm Thị Mai', 'teacher5@languagecenter.local', '0902000005',
  'Huyện Bình Chánh, Thành phố Hồ Chí Minh', 'ACTIVE', NOW(), NOW());
 
-SELECT id INTO @user_teacher_3 FROM `user` WHERE email = 'teacher3@languagecenter.local';
-SELECT id INTO @user_teacher_4 FROM `user` WHERE email = 'teacher4@languagecenter.local';
-SELECT id INTO @user_teacher_5 FROM `user` WHERE email = 'teacher5@languagecenter.local';
+SET @user_teacher_3 = (SELECT id FROM `user` WHERE email = 'teacher3@languagecenter.local');
+SET @user_teacher_4 = (SELECT id FROM `user` WHERE email = 'teacher4@languagecenter.local');
+SET @user_teacher_5 = (SELECT id FROM `user` WHERE email = 'teacher5@languagecenter.local');
 
 INSERT INTO teacher (user_id, teacher_code, specialization, degree, experience_years) VALUES
 (@user_teacher_3, 'GV000003',

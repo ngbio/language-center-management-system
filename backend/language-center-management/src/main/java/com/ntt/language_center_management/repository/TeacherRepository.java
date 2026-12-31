@@ -10,6 +10,18 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface TeacherRepository extends JpaRepository<Teacher, Integer> {
+  interface ChatContact {
+    Integer getId();
+    Integer getUserId();
+    String getFullName();
+  }
+
+  @Query("""
+      select t.id as id, u.id as userId, u.fullName as fullName from Teacher t join t.userId u
+      where t.id in :ids and u.status = 'ACTIVE' and u.roleId.roleCode = 'TEACHER'
+      """)
+  List<ChatContact> activeChatContacts(@Param("ids") java.util.Set<Integer> ids);
+
   Optional<Teacher> findByUserId_EmailIgnoreCase(String email);
 
   @Query(

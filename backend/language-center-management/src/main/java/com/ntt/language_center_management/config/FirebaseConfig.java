@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class FirebaseConfig {
-  @Bean
+  @Bean(destroyMethod = "delete")
   @ConditionalOnProperty(name = "firebase.enabled", havingValue = "true")
   FirebaseApp firebaseApp(
       @Value("${firebase.service-account-base64:}") String encodedCredentials,

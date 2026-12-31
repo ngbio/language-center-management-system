@@ -25,11 +25,7 @@ WHERE old_course.course_code = 'JA-MINNA-50';
 
 DELETE FROM course WHERE course_code = 'JA-MINNA-50';
 
-SELECT lv.id INTO @minna_n5_level_id
-FROM level lv
-JOIN language lg ON lg.id = lv.language_id
-WHERE lg.language_code = 'JA' AND lv.level_code = 'N5'
-LIMIT 1;
+SET @minna_n5_level_id = (SELECT lv.id FROM level lv JOIN language lg ON lg.id = lv.language_id WHERE lg.language_code = 'JA' AND lv.level_code = 'N5' LIMIT 1);
 
 INSERT INTO course (
     level_id, course_code, course_name, slug, short_description, description,
@@ -54,10 +50,7 @@ WHERE @minna_n5_level_id IS NOT NULL
       SELECT 1 FROM course WHERE course_code = 'JA-MINNA-N5-GRAMMAR'
   );
 
-SELECT id INTO @minna_n5_course_id
-FROM course
-WHERE course_code = 'JA-MINNA-N5-GRAMMAR'
-LIMIT 1;
+SET @minna_n5_course_id = (SELECT id FROM course WHERE course_code = 'JA-MINNA-N5-GRAMMAR' LIMIT 1);
 
 INSERT INTO course_section (course_id, title, description, display_order)
 WITH RECURSIVE lesson_numbers AS (
