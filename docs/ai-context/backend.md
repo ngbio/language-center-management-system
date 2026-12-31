@@ -1,10 +1,10 @@
 # Backend context
 
-Đã đối chiếu với source tại commit nền `763bd81`; cập nhật gần nhất: 2026-09-13.
+Đối chiếu ngày 2026-12-31 với mã nguồn tại `15fc3b5` và các thay đổi TK, PQ trong workspace.
 
 ## Stack và điểm vào
 
-- Java 25, Spring Boot 4.1, Spring MVC, Spring Security, Spring Data JPA, MySQL.
+- Java 25, Spring Boot 4.1, Spring MVC, Spring Security, Spring Data JPA, `JdbcTemplate`, MySQL/TiDB.
 - Root: `backend/language-center-management/`.
 - Main class: `src/main/java/com/ntt/language_center_management/LanguageCenterManagementApplication.java`.
 - Cấu hình runtime: `src/main/resources/application.properties`.
@@ -14,12 +14,13 @@
 ## Luồng request
 
 ```text
-HTTP → Security/JWT filter → Controller → Service → Repository → MySQL
+HTTP → Security/JWT filter → Controller → Service → Repository/JdbcTemplate → MySQL hoặc TiDB
                                   ↓          ↓
                                  DTO       Mapper/Event/Integration
 ```
 
-- Controller chỉ điều phối HTTP và validation đầu vào.
+- Theo cấu trúc package đang sửa. Inject phụ thuộc qua constructor, khai báo trường `private final`, dùng `@Valid` cho đầu vào và trả `ApiResponse<T>` cho JSON thông thường. Giữ hợp đồng riêng của callback và file tải xuống.
+- Khi thêm quy tắc, tìm lớp trong `policy/` và `validation/` trước. Ví dụ `AccountUniquenessValidator.validate` nhận email và username đã chuẩn hóa. Luồng đăng ký dùng `EnrollmentFactory`, các bước validation và `EnrollmentLifecycle`.
 - Business rule, ownership và transaction đặt trong service.
 - Repository dùng Spring Data JPA; projection nằm ở `repository/projection`.
 - Request/response model tách trong `dto/request` và `dto/response`.
@@ -32,7 +33,8 @@ HTTP → Security/JWT filter → Controller → Service → Repository → MySQL
 - `controller/teacher`: lớp, khóa học, hồ sơ và điểm danh của giáo viên.
 - `controller/admin`: catalog, user, dashboard, log hệ thống.
 - `controller/management`: nghiệp vụ Admin/Consultant và lịch học.
-- `controller/chat`, `controller/media`: chat token và upload ảnh.
+- `controller/chat`, `controller/media` xử lý token tư vấn, chat học tập và upload ảnh.
+- `controller/access` có `PermissionsController` và `TransferDeskController`. Các controller này dùng record nội bộ cho request nhỏ và gọi thẳng các service trong `access/`.
 
 Quyền URL cuối cùng nằm trong `config/SecurityConfig.java`. Service vẫn phải kiểm tra ownership của dữ liệu.
 
@@ -47,14 +49,18 @@ Quyền URL cuối cùng nằm trong `config/SecurityConfig.java`. Service vẫn
 - Hỗ trợ: `NotificationService`, `FirebaseChatService`, `ImageUploadService`, `DashboardService`, `SystemLogService`.
 - Scheduler: `EnrollmentExpirationServiceImpl`, `LessonCompletionScheduler`, `LessonReminderScheduler`.
 
-Interface ở `service/`; implementation ở `service/impl/`. Khi thay contract, kiểm tra controller, implementation và test cùng domain.
+Đa số domain tách interface ở `service/` và implementation ở `service/impl/`. Giữ cách tổ chức của module khi mở rộng. `GoogleAuthService` và các service trong `access/` là lớp cụ thể.
+
+- `access/AccountAccess` đọc quyền theo tài khoản. `LegacyPermissions` là MVC interceptor kiểm tra API cũ. `AuditTrail` ghi người thực hiện, đối tượng, phiếu và kết quả vào `business_audit`. Ghi từ chối qua `denied` dùng `REQUIRES_NEW`.
+- `access/TransferDesk` phối hợp khóa đăng ký qua repository và SQL tham số hóa qua `JdbcTemplate`. Giữ kiểm tra chủ phiếu, trạng thái và phiên bản trong transaction. Bốn entity PQ là mô hình đọc `@Immutable`.
+- `learning/` chứa chiến lược chấm bài và tính lịch ôn. `invoice/` chứa `InvoiceExportService` và renderer HTML/PDF.
 
 ## Tích hợp ngoài
 
-- Payment: MoMo và ZaloPay qua service/payment support classes.
+- MoMo và ZaloPay được chọn qua `PaymentGatewayRegistry` và `RefundGatewayRegistry` trong `payment/`. Giữ ranh giới transaction của `TransactionExecutor` khi gọi cổng.
 - Email: `MailGateway`, `BrevoMailGateway`, `SmtpMailGateway`; sự kiện email trong `event/`.
 - Ảnh: Cloudinary qua `ImageUploadService` và `config/CloudinaryConfig.java`.
-- Chat: Firebase custom token/service qua `FirebaseChatService`.
+- Chat tư vấn cấp custom token qua `FirebaseChatService`. Chat học tập đi qua `CourseChatController` và `CourseChatStore` dùng Firebase Admin SDK. Admin gán giáo viên cho khóa miễn phí qua `GET|PUT /api/admin/courses/{courseId}/chat-teacher`. Tin nhắn phiếu lưu trong SQL.
 - Invoice PDF: `InvoicePdfServiceImpl`, PDFBox và font Noto Sans trong resources.
 
 ## Quy tắc quan trọng
@@ -67,10 +73,10 @@ Interface ở `service/`; implementation ở `service/impl/`. Khi thay contract,
 
 - API stateless, xác thực bằng Bearer JWT.
 - Transaction nhiều bước phải rollback toàn bộ khi validation thất bại.
-- Thời gian nghiệp vụ dùng `ApplicationDateTimeUtils` và múi giờ cấu hình Asia/Ho_Chi_Minh.
+- Theo cách xử lý thời gian của module. `ApplicationClockConfig` cung cấp `Clock` cho policy và factory. Kiểm tra `ApplicationDateTimeUtils` và `APP_TIME_ZONE` khi đổi ngày giờ, mặc định `Asia/Ho_Chi_Minh`.
 - Frontend không được tự xác nhận payment thành công.
 - Không đưa credential thanh toán, Firebase, Cloudinary hoặc mail vào Git.
 
 ## Cách đọc theo tác vụ
 
-Tìm controller endpoint → service interface → đúng method implementation → repository/entity liên quan → test cùng tên. Chỉ mở `SecurityConfig` khi route hoặc role liên quan thay đổi.
+Tìm endpoint → controller và DTO → service → policy, mapper, repository hoặc SQL liên quan → test cùng domain. Nếu đổi route hoặc quyền, kiểm tra cả `SecurityConfig`, `LegacyPermissions`, `PermissionCatalog` và màn hình gọi API. Giữ cách đặt tên, import và định dạng của file lân cận, tránh format lại phần ngoài phạm vi.
