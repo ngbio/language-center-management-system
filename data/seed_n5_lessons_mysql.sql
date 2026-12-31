@@ -12,11 +12,7 @@ USE LanguageCenterDB;
 START TRANSACTION;
 
 SET @n5_lesson_level_id = NULL;
-SELECT lv.id INTO @n5_lesson_level_id
-FROM level lv
-JOIN language lg ON lg.id = lv.language_id
-WHERE lg.language_code = 'JA' AND lv.level_code = 'N5'
-LIMIT 1;
+SET @n5_lesson_level_id = (SELECT lv.id FROM level lv JOIN language lg ON lg.id = lv.language_id WHERE lg.language_code = 'JA' AND lv.level_code = 'N5' LIMIT 1);
 
 INSERT INTO course (
     level_id, course_code, course_name, slug, short_description, description,
@@ -40,10 +36,7 @@ WHERE @n5_lesson_level_id IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM course WHERE course_code = 'JA-N5-LESSONS');
 
 SET @n5_lesson_course_id = NULL;
-SELECT id INTO @n5_lesson_course_id
-FROM course
-WHERE course_code = 'JA-N5-LESSONS'
-LIMIT 1;
+SET @n5_lesson_course_id = (SELECT id FROM course WHERE course_code = 'JA-N5-LESSONS' LIMIT 1);
 
 DROP TEMPORARY TABLE IF EXISTS n5_lesson_section_seed;
 CREATE TEMPORARY TABLE n5_lesson_section_seed (
