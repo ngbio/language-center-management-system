@@ -130,14 +130,12 @@ export function Thread({ room, teacher, courseUrl }) {
 
   const latest = messages?.at(-1);
   useEffect(() => {
-    const article = log.current?.lastElementChild;
-    if (!article || !latest || latest.role === role || lastRead.current === latest.id) return;
+    const timestamp = log.current?.lastElementChild?.querySelector("small");
+    if (!timestamp || !latest || latest.role === role || lastRead.current === latest.id) return;
     let active = true;
     let pending = false;
     async function markVisibleRead() {
-      if (!active || pending || document.hidden || !atBottom.current || lastRead.current === latest.id) return;
-      const bounds = article.getBoundingClientRect();
-      if (bounds.bottom <= 0 || bounds.bottom > window.innerHeight) return;
+      if (!active || pending || document.hidden || lastRead.current === latest.id) return;
       pending = true;
       try {
         await authApis().post(base + "/read/" + latest.id);
@@ -150,14 +148,18 @@ export function Thread({ room, teacher, courseUrl }) {
       }
     }
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) markVisibleRead();
-    });
-    observer.observe(article.lastElementChild);
-    document.addEventListener("visibilitychange", markVisibleRead);
+      if (entries.at(-1).intersectionRatio >= 0.99) markVisibleRead();
+    }, { threshold: 0.99 });
+    function observeTimestamp() {
+      observer.disconnect();
+      if (!document.hidden) observer.observe(timestamp);
+    }
+    observeTimestamp();
+    document.addEventListener("visibilitychange", observeTimestamp);
     return () => {
       active = false;
       observer.disconnect();
-      document.removeEventListener("visibilitychange", markVisibleRead);
+      document.removeEventListener("visibilitychange", observeTimestamp);
     };
   }, [base, latest, role, version]);
 
