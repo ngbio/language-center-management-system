@@ -177,11 +177,13 @@ class UserServiceImplTest {
   void adminShouldCreateActiveConsultantAccount() {
     when(roles.findByRoleCodeIgnoreCase("CONSULTANT"))
         .thenReturn(Optional.of(role("CONSULTANT")));
-    when(encoder.encode("Secret@1")).thenReturn("encoded");
+    var bcrypt = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(4);
+    when(encoder.encode(any())).thenAnswer(i -> bcrypt.encode(i.getArgument(0)));
+    when(encoder.matches(any(), any())).thenAnswer(i -> bcrypt.matches(i.getArgument(0), i.getArgument(1)));
     when(users.save(any())).thenAnswer(i -> i.getArgument(0));
 
     UserResponse response = service.createAdminStaffAccount(
-        new AdminStaffAccountRequest("  consultant1  ", "Secret@1", "  Tư vấn viên  ",
+        new AdminStaffAccountRequest("  consultant1  ", null, "  Tư vấn viên  ",
             "  CONSULTANT@Example.com  ", "0901234567", "  Quận 1  ", "consultant"));
 
     ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
@@ -192,8 +194,36 @@ class UserServiceImplTest {
     assertThat(saved.getFullName()).isEqualTo("Tư vấn viên");
     assertThat(saved.getRoleId().getRoleCode()).isEqualTo("CONSULTANT");
     assertThat(saved.getStatus()).isEqualTo(AccountStatus.ACTIVE);
-    assertThat(saved.getPasswordHash()).isEqualTo("encoded");
+    assertThat(saved.getPasswordHash()).isNotEqualTo("123456");
     assertThat(response.roleCode()).isEqualTo("CONSULTANT");
+    when(users.findByEmailIgnoreCase(saved.getEmail())).thenReturn(Optional.of(saved));
+    LoginRequest login = new LoginRequest(saved.getEmail(), "123456");
+    assertThat(service.loginStaff(login).roleCode()).isEqualTo("CONSULTANT");
+    assertThrows(UnauthorizedException.class, () -> service.loginAdmin(login));
+  }
+
+  @Test
+  void initialPasswordDependsOnRoleEvenWhenLegacyClientSendsPassword() {
+    when(users.save(any())).thenAnswer(i -> i.getArgument(0));
+    for (String code : List.of("CONSULTANT", "ADMIN")) {
+      when(roles.findByRoleCodeIgnoreCase(code)).thenReturn(Optional.of(role(code)));
+      service.createAdminStaffAccount(new AdminStaffAccountRequest(
+          code, "Secret@1", "Staff", code + "@example.com", null, null, code));
+    }
+    var calls = inOrder(encoder);
+    calls.verify(encoder).encode("123456");
+    calls.verify(encoder).encode("Secret@1");
+  }
+
+  @Test
+  void duplicateStaffEmailOrUsernameDoesNotOverwriteExistingAccount() {
+    var request = new AdminStaffAccountRequest(
+        "staff", null, "Staff", "staff@example.com", null, null, "CONSULTANT");
+    when(users.existsByEmailIgnoreCase(request.email())).thenReturn(true, false);
+    when(users.existsByUsernameIgnoreCase(request.username())).thenReturn(true);
+    assertThrows(DuplicateResourceException.class, () -> service.createAdminStaffAccount(request));
+    assertThrows(DuplicateResourceException.class, () -> service.createAdminStaffAccount(request));
+    verify(users, never()).save(any());
   }
 
   @Test

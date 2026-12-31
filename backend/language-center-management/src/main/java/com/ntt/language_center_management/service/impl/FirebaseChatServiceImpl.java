@@ -1,6 +1,7 @@
 package com.ntt.language_center_management.service.impl;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.ntt.language_center_management.access.AccountAccess;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.ntt.language_center_management.dto.response.FirebaseChatTokenResponse;
 import com.ntt.language_center_management.dto.response.UserResponse;
@@ -26,11 +27,13 @@ public class FirebaseChatServiceImpl implements FirebaseChatService {
   private final UserService userService;
   private final UserRepository userRepository;
   private final Optional<FirebaseAuth> firebaseAuth;
+  private final AccountAccess access;
 
   public FirebaseChatServiceImpl(
       UserService userService,
       UserRepository userRepository,
-      Optional<FirebaseAuth> firebaseAuth) {
+      Optional<FirebaseAuth> firebaseAuth, AccountAccess access) {
+    this.access = access;
     this.userService = userService;
     this.userRepository = userRepository;
     this.firebaseAuth = firebaseAuth;
@@ -76,7 +79,13 @@ public class FirebaseChatServiceImpl implements FirebaseChatService {
     if (consultants.isEmpty()) {
       throw new ChatUnavailableException("Hiện chưa có nhân viên tư vấn trực tuyến");
     }
-    return consultants.get(Math.floorMod(studentId, consultants.size()));
+    var blocked = access.blockedConsultants();
+    int start = Math.floorMod(studentId, consultants.size());
+    for (int offset = 0; offset < consultants.size(); offset++) {
+      User candidate = consultants.get((start + offset) % consultants.size());
+      if (!blocked.contains(candidate.getId())) return candidate;
+    }
+    throw new ChatUnavailableException("Hiện chưa có nhân viên tư vấn trực tuyến");
   }
 
   private String firebaseUid(Integer userId) {

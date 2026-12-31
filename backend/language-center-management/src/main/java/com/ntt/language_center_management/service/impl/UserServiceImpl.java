@@ -49,6 +49,7 @@ import static com.ntt.language_center_management.util.TextUtils.trimToNull;
 public class UserServiceImpl implements UserService {
 
   private static final String DEFAULT_ROLE_CODE = "STUDENT";
+  private static final String INITIAL_CONSULTANT_PASSWORD = "123456";
   private static final String TEACHER_ROLE_CODE = "TEACHER";
   private static final Set<String> USER_STATUSES = Set.of("ACTIVE", "INACTIVE", "LOCKED");
   private static final Set<String> USER_SORT_FIELDS =
@@ -390,6 +391,9 @@ public class UserServiceImpl implements UserService {
     if (!Set.of("ADMIN", "CONSULTANT").contains(normalizedRoleCode)) {
       throw new IllegalArgumentException("Vai trò chỉ được là ADMIN hoặc CONSULTANT");
     }
+    if (!request.isPasswordValid()) {
+      throw new IllegalArgumentException("Mật khẩu quản trị viên không hợp lệ");
+    }
     uniquenessValidator.validate(normalizedEmail, normalizedUsername);
 
     Role role =
@@ -400,7 +404,9 @@ public class UserServiceImpl implements UserService {
     Date now = new Date();
     User user = new User();
     user.setUsername(normalizedUsername);
-    user.setPasswordHash(passwordEncoder.encode(request.password()));
+    String initialPassword = "CONSULTANT".equals(normalizedRoleCode)
+        ? INITIAL_CONSULTANT_PASSWORD : request.password();
+    user.setPasswordHash(passwordEncoder.encode(initialPassword));
     user.setFullName(request.fullName().trim());
     user.setEmail(normalizedEmail);
     user.setPhoneNumber(trimToNull(request.phoneNumber()));

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.ntt.language_center_management.access.AccountAccess;
 import com.ntt.language_center_management.dto.response.UserResponse;
 import com.ntt.language_center_management.entity.User;
 import com.ntt.language_center_management.enums.AccountStatus;
@@ -33,13 +34,14 @@ class FirebaseChatServiceImplTest {
   @Mock private UserService userService;
   @Mock private UserRepository userRepository;
   @Mock private FirebaseAuth firebaseAuth;
+  @Mock private AccountAccess access;
 
   private FirebaseChatServiceImpl service;
   private final Principal principal = () -> "student@example.com";
 
   @BeforeEach
   void setUp() {
-    service = new FirebaseChatServiceImpl(userService, userRepository, Optional.of(firebaseAuth));
+    service = new FirebaseChatServiceImpl(userService, userRepository, Optional.of(firebaseAuth), access);
   }
 
   @Test
@@ -99,12 +101,22 @@ class FirebaseChatServiceImplTest {
 
   @Test
   void shouldReportUnavailableWhenFirebaseIsDisabled() {
-    service = new FirebaseChatServiceImpl(userService, userRepository, Optional.empty());
+    service = new FirebaseChatServiceImpl(userService, userRepository, Optional.empty(), access);
     when(userService.getCurrentUserProfile(principal))
         .thenReturn(response(5, "Student", "student@example.com", "STUDENT"));
     assertThatThrownBy(() -> service.createToken(principal))
         .isInstanceOf(ChatUnavailableException.class)
         .hasMessageContaining("chưa được cấu hình");
+  }
+
+  @Test
+  void shouldSkipConsultantWhoseChatWasRevoked() {
+    when(userService.getCurrentUserProfile(principal))
+        .thenReturn(response(5, "Student", "student@example.com", "STUDENT"));
+    when(userRepository.findAllByRoleId_RoleCodeIgnoreCaseAndStatusOrderByIdAsc(
+            "CONSULTANT", AccountStatus.ACTIVE)).thenReturn(List.of(new User(2)));
+    when(access.blockedConsultants()).thenReturn(java.util.Set.of(2));
+    assertThatThrownBy(() -> service.createToken(principal)).isInstanceOf(ChatUnavailableException.class);
   }
 
   @Test

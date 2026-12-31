@@ -1,6 +1,7 @@
 package com.ntt.language_center_management.config;
 
 import com.ntt.language_center_management.filters.JwtFilter;
+import com.ntt.language_center_management.access.AccountAccess;
 import com.ntt.language_center_management.filters.SystemLoggingFilter;
 import com.ntt.language_center_management.service.SystemLogService;
 import com.ntt.language_center_management.service.UserService;
@@ -53,6 +54,7 @@ public class SecurityConfig {
       JwtUtils jwtUtils,
       UserService userService,
       Optional<SystemLogService> systemLogService,
+      Optional<AccountAccess> accountAccess,
       ObjectMapper objectMapper)
       throws Exception {
     JwtFilter jwtFilter = new JwtFilter(jwtUtils, userService, objectMapper);
@@ -79,6 +81,8 @@ public class SecurityConfig {
                         })
                     .accessDeniedHandler(
                         (request, response, accessDeniedException) -> {
+                          accountAccess.ifPresent(access -> access.deniedRoute(
+                              request.getMethod(), request.getRequestURI()));
                           response.setStatus(403);
                           response.setContentType("application/json;charset=UTF-8");
                           objectMapper.writeValue(
@@ -117,6 +121,8 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/enrollments/*/cancel-request")
                     .hasRole("STUDENT")
+                    .requestMatchers("/api/staff/requests", "/api/staff/requests/**")
+                    .hasAnyRole("ADMIN", "CONSULTANT")
                     .requestMatchers("/api/staff/enrollments/**")
                     .hasAnyRole("ADMIN", "CONSULTANT")
                     .requestMatchers("/api/staff/refunds/**")

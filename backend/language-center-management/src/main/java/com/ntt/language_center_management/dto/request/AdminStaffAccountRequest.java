@@ -1,5 +1,6 @@
 package com.ntt.language_center_management.dto.request;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -7,11 +8,7 @@ import jakarta.validation.constraints.Size;
 
 public record AdminStaffAccountRequest(
     @NotBlank @Size(max = 100) String username,
-    @NotBlank
-        @Pattern(
-            regexp = "^(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z\\d\\s]).{8,100}$",
-            message = "Mật khẩu phải có 8-100 ký tự, gồm chữ thường, chữ số và ký tự đặc biệt")
-        String password,
+    String password,
     @NotBlank @Size(max = 150) String fullName,
     @NotBlank @Email @Size(max = 150) String email,
     @Pattern(
@@ -23,4 +20,10 @@ public record AdminStaffAccountRequest(
         @Pattern(
             regexp = "ADMIN|CONSULTANT",
             message = "Vai trò chỉ được là ADMIN hoặc CONSULTANT")
-        String roleCode) {}
+        String roleCode) {
+  @AssertTrue(message = "Mật khẩu phải có 8-100 ký tự, gồm chữ thường, chữ số và ký tự đặc biệt")
+  public boolean isPasswordValid() {
+    return "CONSULTANT".equalsIgnoreCase(roleCode == null ? null : roleCode.trim())
+        || (password != null && password.matches("^(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z\\d\\s]).{8,100}$"));
+  }
+}

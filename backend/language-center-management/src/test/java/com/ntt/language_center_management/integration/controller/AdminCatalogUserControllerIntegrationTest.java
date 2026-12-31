@@ -200,11 +200,25 @@ class AdminCatalogUserControllerIntegrationTest {
     verify(userService).changeStatus(8, AccountStatus.INACTIVE);
 
     mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON)
-        .content("{\"username\":\"consultant1\",\"password\":\"Secret@1\","
+        .content("{\"username\":\"consultant1\","
             + "\"fullName\":\"Tư vấn viên\",\"email\":\"consultant@example.com\","
             + "\"phoneNumber\":\"0901234567\",\"roleCode\":\"CONSULTANT\"}"))
         .andExpect(status().isCreated());
     verify(userService).createAdminStaffAccount(any(AdminStaffAccountRequest.class));
+  }
+
+  @Test
+  @WithMockUser(roles = "ADMIN")
+  void adminCreationStillRequiresStrongPassword() throws Exception {
+    String body = """
+        {"username":"admin2","fullName":"Admin","email":"admin2@example.com","roleCode":"ADMIN"%s}
+        """;
+    for (String field : new String[]{"", ",\"password\":\"123456\"", ",\"password\":\"password1\""}) {
+      mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON)
+          .content(body.formatted(field))).andExpect(status().isBadRequest());
+    }
+    mockMvc.perform(post("/api/admin/users").contentType(MediaType.APPLICATION_JSON)
+        .content(body.formatted(",\"password\":\"Secret@1\""))).andExpect(status().isCreated());
   }
 
   @Test
