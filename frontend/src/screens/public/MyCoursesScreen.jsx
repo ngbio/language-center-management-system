@@ -1,3 +1,4 @@
+import CourseChat from "../../components/chat/CourseChat";
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import api, { authApis, endpoints } from "../../configs/Apis";
@@ -81,6 +82,7 @@ function CourseCard({ course, index, badge, free }) {
       <p>{course.shortDescription || "Khóa học đã sẵn sàng để bạn bắt đầu."}</p>
       <div className="course-facts"><span>◷ {course.totalSessions} buổi</span><span>▤ {course.durationHours || "—"} giờ</span></div>
       <div className="course-card-foot"><strong>{free ? "Miễn phí" : formatMoney(course.tuitionFee)}</strong><Link className="continue-course" to={`/on-tap/${course.id}`}>Vào học →</Link></div>
+      <CourseChat courseId={course.id} title={course.courseName} free={free} />
     </div>
   </article>;
 }

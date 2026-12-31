@@ -11,6 +11,7 @@ import {
 } from "../AdminUi";
 import { apiData, apiError, formatMoney } from "../../utils/api";
 import ImageUploadField from "../ImageUploadField";
+import FreeCourseTeacher from "./FreeCourseTeacher";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
 
 const definitions = {
@@ -154,6 +155,7 @@ export default function AdminCatalogScreen({ type }) {
   const [languages, setLanguages] = useState([]);
   const [levels, setLevels] = useState([]);
   const [form, setForm] = useState(null);
+  const [chatCourse, setChatCourse] = useState(null);
   const [keyword, setKeyword] = useState("");
   const debouncedKeyword = useDebouncedValue(keyword);
   const [statusFilter, setStatusFilter] = useState("");
@@ -492,6 +494,8 @@ export default function AdminCatalogScreen({ type }) {
                     </td>
                     <td>
                       <div className="row-actions">
+                        {type === "courses" && Number(item.tuitionFee) === 0 &&
+                          <button onClick={() => setChatCourse(item)}>Giảng viên chat</button>}
                         {type === "courses" && <Link className="button-link" to={`/admin/courses/${item.id}/curriculum`}>Giáo trình</Link>}
                         <button disabled={actionId === item.id} onClick={() => edit(item)}>
                           {actionId === item.id ? "Đang tải..." : "Sửa"}
@@ -514,6 +518,7 @@ export default function AdminCatalogScreen({ type }) {
         </div>
       </section>
       {type === "courses" && courseTotalPages > 1 && <div className="pagination"><button disabled={coursePage === 0} onClick={() => setCoursePage((value) => value - 1)}>←</button><span>Trang {coursePage + 1} / {courseTotalPages}</span><button disabled={coursePage + 1 >= courseTotalPages} onClick={() => setCoursePage((value) => value + 1)}>→</button></div>}
+      {chatCourse && <FreeCourseTeacher course={chatCourse} close={() => setChatCourse(null)} />}
       {form && (
         <Modal
           title={`${form.id ? "Cập nhật" : "Thêm"} ${config.title.toLowerCase()}`}
