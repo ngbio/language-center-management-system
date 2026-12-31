@@ -13,7 +13,7 @@ test("admin can assign a teacher directly to a free course without a class", asy
     const reply = data => route.fulfill({ json: { status: 200, data } });
     if (path.endsWith("/auth/me")) return reply({ roleCode: "ADMIN" });
     if (path.endsWith("/admin/courses")) return reply({ content: [
-      { id: 7, courseName: "Kana", courseCode: "K7", tuitionFee: 0, status: "ACTIVE" },
+      { id: 7, courseName: "Kana", courseCode: "K7", tuitionFee: 0, status: "ACTIVE", publicationStatus: "PUBLISHED" },
       { id: 8, courseName: "Paid", courseCode: "K8", tuitionFee: 100, status: "ACTIVE" },
     ] });
     if (path.endsWith("/admin/teachers")) return reply([{ id: 18, fullName: "An", teacherCode: "GV18" }]);

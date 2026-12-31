@@ -4,6 +4,7 @@ import { apiData, apiError } from "../../utils/api";
 import { Modal } from "../AdminUi";
 
 export default function FreeCourseTeacher({ course, close }) {
+  const canAssign = course.status === "ACTIVE" && course.publicationStatus === "PUBLISHED";
   const url = endpoints["course-chat-teacher"](course.id);
   const [teachers, setTeachers] = useState(null);
   const [id, setId] = useState("");
@@ -34,18 +35,20 @@ export default function FreeCourseTeacher({ course, close }) {
 
   return <Modal title={"Giảng viên chat · " + course.courseName} onClose={close}>
     <form onSubmit={save} className="admin-form">
-      <p>Chọn người trả lời học viên không cần đăng ký lớp. Giảng viên đang dạy các lớp của khóa vẫn có thể nhận tin.</p>
+      <p>{canAssign
+        ? "Chọn người trả lời học viên không cần đăng ký lớp. Giảng viên đang dạy các lớp của khóa vẫn có thể nhận tin."
+        : "Chỉ có thể gỡ phân công. Hãy kích hoạt và xuất bản khóa học trước khi chọn giảng viên."}</p>
       {error && <p role="alert">{error}</p>}
       {teachers && <div className="form-grid"><label className="field-wide">Giảng viên hỗ trợ
         <select value={id} onChange={e => setId(e.target.value)}>
           <option value="">Chỉ dùng phân công theo lớp</option>
           {id && !teachers.some(t => String(t.id) === id) && <option value={id} disabled>Giảng viên đã ngừng hoạt động</option>}
-          {teachers.map(t => <option key={t.id} value={t.id}>{t.fullName} · {t.teacherCode}</option>)}
+          {teachers.map(t => <option disabled={!canAssign} key={t.id} value={t.id}>{t.fullName} · {t.teacherCode}</option>)}
         </select>
       </label></div>}
       <div className="modal-actions">
         <button type="button" onClick={close}>Hủy</button>
-        <button type="submit" disabled={!teachers || saving}>{saving ? "Đang lưu…" : "Lưu phân công"}</button>
+        <button type="submit" disabled={!teachers || saving || (!canAssign && Boolean(id))}>{saving ? "Đang lưu…" : "Lưu phân công"}</button>
       </div>
     </form>
   </Modal>;
