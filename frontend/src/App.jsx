@@ -49,11 +49,15 @@ import LearningScreen from "./screens/public/LearningScreen";
 import LearningAdminScreen from "./screens/admin/courses/LearningAdminScreen";
 import NativeAppBridge from "./components/NativeAppBridge";
 
+import AccessProvider from "./access/AccessProvider";
+import AuditScreen from "./access/AuditScreen";
+import RequestDesk from "./access/RequestDesk";
+
 function App() {
   return (
     <>
       <NativeAppBridge />
-      <Routes>
+      <AccessProvider><Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomeScreen />} />
         <Route path="/khoa-hoc" element={<CoursesScreen />} />
@@ -67,6 +71,7 @@ function App() {
         <Route path="/khoa-hoc-cua-toi" element={<MyCoursesScreen />} />
         <Route path="/tin-nhan-hoc-tap" element={<LearningMessagesScreen />} />
         <Route path="/lop-hoc-cua-toi" element={<MyClassesScreen />} />
+        <Route path="/yeu-cau-cua-toi" element={<RequestDesk student />} />
         <Route path="/lich-su-dang-ky" element={<EnrollmentHistoryScreen />} />
         <Route path="/thong-tin-ca-nhan" element={<StudentProfileScreen />} />
         <Route path="/diem-danh" element={<StudentAttendanceScreen />} />
@@ -86,6 +91,8 @@ function App() {
       <Route element={<ProtectedAdminRoute />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<DashboardScreen />} />
+          <Route path="audit" element={<AuditScreen />} />
+          <Route path="requests" element={<RequestDesk />} />
           <Route path="users" element={<UsersScreen />} />
           <Route path="languages" element={<LanguageListScreen />} />
           <Route path="levels" element={<LevelListScreen />} />
@@ -103,6 +110,7 @@ function App() {
       </Route>
       <Route element={<ProtectedStaffRoute />}>
         <Route path="/staff" element={<StaffLayout />}>
+          <Route path="requests" element={<RequestDesk />} />
           <Route index element={<Navigate to="enrollments" replace />} />
           <Route path="enrollments" element={<EnrollmentManagementScreen />} />
           <Route path="refunds" element={<RefundManagementScreen />} />
@@ -112,7 +120,7 @@ function App() {
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      </Routes></AccessProvider>
     </>
   );
 }

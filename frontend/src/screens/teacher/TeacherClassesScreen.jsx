@@ -1,3 +1,4 @@
+import { useAccess } from "../../access/useAccess";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { authApis, endpoints } from "../../configs/Apis";
@@ -7,6 +8,7 @@ import { isTokenActive, SESSION_KEYS } from "../../utils/authSession";
 const days = [[1, "Thứ hai"], [2, "Thứ ba"], [3, "Thứ tư"], [4, "Thứ năm"], [5, "Thứ sáu"], [6, "Thứ bảy"], [7, "Chủ nhật"]];
 
 export default function TeacherClassesScreen() {
+  const can = useAccess();
   const token = localStorage.getItem(SESSION_KEYS.token);
   const role = localStorage.getItem(SESSION_KEYS.role);
   const [params] = useSearchParams();
@@ -50,7 +52,7 @@ export default function TeacherClassesScreen() {
       const api = authApis();
       const [enrollmentResponse, attendanceResponse] = await Promise.all([
         api.get(endpoints["class-enrollments"](courseClass.id)),
-        api.get(endpoints["class-attendance-summary"](courseClass.id)),
+        can("ATTENDANCE_VIEW") ? api.get(endpoints["class-attendance-summary"](courseClass.id)) : null,
       ]);
       setEnrollments(apiData(enrollmentResponse) || []);
       setAttendanceSummary(apiData(attendanceResponse) || null);
@@ -84,7 +86,7 @@ export default function TeacherClassesScreen() {
         {!selectedClass ? <div className="learning-empty"><span>学</span><h2>Chọn một lớp học</h2><p>Quay lại tab Lớp học và nhấn “Xem học viên”.</p></div> : <>
           <header><div><span className="section-kicker">DANH SÁCH LỚP</span><h2>{selectedClass.className}</h2><p>{selectedClass.classCode} · {selectedClass.courseName}</p></div><button type="button" onClick={() => setActiveTab("classes")}>Chọn lớp khác</button></header>
           {studentsError && <div className="public-alert">{studentsError}</div>}
-          {studentsLoading ? <div className="learning-loading">Đang tải danh sách học viên...</div> : enrollments.length === 0 ? <div className="learning-empty"><span>学</span><h2>Chưa có học viên</h2><p>Lớp này chưa phát sinh đăng ký.</p></div> : <div className="history-table-wrap"><table><thead><tr><th>Học viên</th><th>Đăng ký</th><th>Thanh toán</th><th>Đã điểm danh</th><th>Có mặt</th><th>Vắng</th><th>Tỷ lệ</th></tr></thead><tbody>{enrollments.map((enrollment) => { const attendance = attendanceByStudent.get(enrollment.studentId); return <tr key={enrollment.id}><td><strong>{enrollment.studentName}</strong><small>{enrollment.studentCode}</small></td><td><span className={`learning-status status-${enrollment.enrollmentStatus.toLowerCase()}`}>{enrollment.enrollmentStatus}</span></td><td><span className={`learning-status status-${enrollment.paymentStatus.toLowerCase()}`}>{enrollment.paymentStatus}</span></td><td>{attendance?.totalMarked ?? 0}/{attendanceSummary?.totalLessons ?? 0}</td><td>{(attendance?.present ?? 0) + (attendance?.late ?? 0)}</td><td>{attendance?.absent ?? 0}</td><td><strong>{attendance ? `${attendance.attendanceRate}%` : "—"}</strong></td></tr>; })}</tbody></table></div>}
+          {studentsLoading ? <div className="learning-loading">Đang tải danh sách học viên...</div> : enrollments.length === 0 ? <div className="learning-empty"><span>学</span><h2>Chưa có học viên</h2><p>Lớp này chưa phát sinh đăng ký.</p></div> : <div className="history-table-wrap"><table><thead><tr><th>Học viên</th><th>Đăng ký</th><th>Thanh toán</th>{can("ATTENDANCE_VIEW") && <><th>Đã điểm danh</th><th>Có mặt</th><th>Vắng</th><th>Tỷ lệ</th></>}</tr></thead><tbody>{enrollments.map((enrollment) => { const attendance = attendanceByStudent.get(enrollment.studentId); return <tr key={enrollment.id}><td><strong>{enrollment.studentName}</strong><small>{enrollment.studentCode}</small></td><td><span className={`learning-status status-${enrollment.enrollmentStatus.toLowerCase()}`}>{enrollment.enrollmentStatus}</span></td><td><span className={`learning-status status-${enrollment.paymentStatus.toLowerCase()}`}>{enrollment.paymentStatus}</span></td>{can("ATTENDANCE_VIEW") && <><td>{attendance?.totalMarked ?? 0}/{attendanceSummary?.totalLessons ?? 0}</td><td>{(attendance?.present ?? 0) + (attendance?.late ?? 0)}</td><td>{attendance?.absent ?? 0}</td><td><strong>{attendance ? `${attendance.attendanceRate}%` : "—"}</strong></td></>}</tr>; })}</tbody></table></div>}
         </>}
       </section>}
     </div>

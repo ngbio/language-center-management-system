@@ -257,6 +257,7 @@
   }
   .public-header .public-nav{width:calc(100% - 24px)}
   .public-center-name{font-size:16px}
+  .public-nav .public-center-name{white-space:normal;text-align:center;line-height:1.15;font-size:clamp(14px,4.2vw,16px)}
   .public-header .public-login{width:40px;height:40px;padding:0;display:grid;place-items:center}
   .public-header .public-login>span{display:none}
   .public-login-icon{display:block}

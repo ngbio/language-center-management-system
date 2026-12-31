@@ -1,3 +1,4 @@
+import { useAccess } from "../../access/useAccess";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { authApis, endpoints } from "../../configs/Apis";
@@ -6,7 +7,9 @@ import { SESSION_KEYS, isTokenActive } from "../../utils/authSession";
 
 const labels = { PENDING: "Đang chờ", CONFIRMED: "Đã xác nhận", CANCELLED: "Đã hủy", PAID: "Đã thanh toán", FAILED: "Thất bại", REFUNDED: "Đã hoàn tiền" };
 
+import { RequestButton } from "../../access/RequestButton";
 export default function EnrollmentHistoryScreen() {
+  const can = useAccess();
   const token = localStorage.getItem(SESSION_KEYS.token);
   const role = localStorage.getItem(SESSION_KEYS.role);
   const [enrollments, setEnrollments] = useState([]);
@@ -170,6 +173,7 @@ export default function EnrollmentHistoryScreen() {
               const canCancel = item.enrollmentStatus !== "CANCELLED" && item.paymentStatus !== "PAID";
               return <tr key={item.id}><td>{formatDate(item.enrollmentDate)}{item.paymentStatus === "PENDING" && <small>Hạn: {formatDateTime(item.paymentDeadline)}</small>}</td><td><strong>{item.className}</strong><small>{item.classCode} · {item.courseName}</small></td><td>{formatMoney(item.amountDue)}</td><td><Status value={item.enrollmentStatus} /></td><td><Status value={item.paymentStatus} /></td><td>{transaction ? <><strong>{transaction.method}</strong><small>{transaction.transactionCode}<br />{labels[transaction.status] || transaction.status}</small></> : "Chưa có"}</td><td><div className="student-enrollment-actions">
                 {canPay && <><select value={methods[item.id] || "MOMO"} onChange={(event) => setMethods((current) => ({ ...current, [item.id]: event.target.value }))}><option value="MOMO">MoMo</option><option value="ZALOPAY">ZaloPay</option></select><button className="pay-enrollment-button" disabled={payingId === item.id} onClick={() => pay(item)}>{payingId === item.id ? "Đang tạo..." : "Thanh toán"}</button></>}
+                {can("REQUEST_CREATE") && item.enrollmentStatus === "CONFIRMED" && <RequestButton enrollment={item} />}
                 {canCancel && <button type="button" onClick={() => cancel(item)}>Hủy đăng ký</button>}
                 <button type="button" disabled={detailLoadingId === item.id} onClick={() => viewDetail(item)}>{detailLoadingId === item.id ? "Đang tải..." : "Xem chi tiết"}</button>
                 {["PAID", "REFUNDED"].includes(item.paymentStatus) && <><button type="button" disabled={previewingId === item.id} onClick={() => viewInvoice(item)}>{previewingId === item.id ? "Đang mở..." : "Xem hóa đơn"}</button><button type="button" className="pay-enrollment-button" disabled={downloadingId === item.id} onClick={() => downloadInvoice(item)}>{downloadingId === item.id ? "Đang tải..." : "Tải hóa đơn"}</button></>}

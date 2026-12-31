@@ -97,11 +97,22 @@ test("admin tạo tài khoản tư vấn viên từ màn hình người dùng", 
   await page.getByLabel("Họ tên").fill("Nguyễn Tư Vấn");
   await page.getByLabel("Tên đăng nhập").fill("consultant02");
   await page.getByLabel("Email").fill("consultant02@example.com");
-  await page.getByLabel("Mật khẩu ban đầu").fill("Consultant@123");
+  const password = page.getByLabel("Mật khẩu ban đầu");
+  await expect(password).toHaveCount(0);
+  const role = page.locator("form select").filter({ has: page.locator('option[value="CONSULTANT"]') });
+  await role.selectOption("ADMIN");
+  await expect(password).toHaveAttribute("required", "");
+  await password.fill("Secret@1");
+  await role.selectOption("CONSULTANT");
+  await expect(password).toHaveCount(0);
+  await role.selectOption("ADMIN");
+  await expect(password).toHaveValue("");
+  await role.selectOption("CONSULTANT");
   await page.getByLabel("Số điện thoại").fill("0901234567");
   await page.getByRole("button", { name: "Tạo tài khoản" }).click();
 
   await expect.poll(() => createdAccount?.roleCode).toBe("CONSULTANT");
+  expect(createdAccount).not.toHaveProperty("password");
   expect(createdAccount).toMatchObject({
     username: "consultant02",
     fullName: "Nguyễn Tư Vấn",

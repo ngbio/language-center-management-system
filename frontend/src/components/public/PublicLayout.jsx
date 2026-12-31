@@ -1,3 +1,4 @@
+import { useAccess } from "../../access/useAccess";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import "../../styles/PublicSite.css";
@@ -13,6 +14,7 @@ import StudentNotificationBell from "../notifications/StudentNotificationBell";
 import { useLearningInbox } from "../chat/useLearningInbox";
 
 export default function PublicLayout() {
+  const can = useAccess();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const learning = pathname.startsWith("/on-tap/");
@@ -51,7 +53,7 @@ export default function PublicLayout() {
     isTokenActive(session.token) && ["STUDENT", "TEACHER", "ADMIN", "CONSULTANT"].includes(session.role);
   const publicAuthenticated =
     sessionAuthenticated && ["STUDENT", "TEACHER", "ADMIN", "CONSULTANT"].includes(session.role);
-  const canChat = sessionAuthenticated && ["STUDENT", "TEACHER"].includes(session.role);
+  const canChat = can("COURSE_CHAT") && sessionAuthenticated && ["STUDENT", "TEACHER"].includes(session.role);
   const inbox = useLearningInbox(canChat ? session.token : null);
   const unread = inbox.rooms.filter(room => room.unread).length;
 
@@ -145,6 +147,7 @@ export default function PublicLayout() {
                     <div className="account-menu-heading"><strong>Xin chào, {accountLabel}</strong><span>{session.email}</span></div>
                     {session.role === "STUDENT" && <Link role="menuitem" to="/khoa-hoc-cua-toi" onClick={() => setAccountMenuOpen(false)}><span aria-hidden="true">▣</span> Khóa học của tôi</Link>}
                     {session.role === "STUDENT" && <Link role="menuitem" to="/lop-hoc-cua-toi" onClick={() => setAccountMenuOpen(false)}><span aria-hidden="true">▤</span> Lớp học & thời khóa biểu</Link>}
+                    {session.role === "STUDENT" && can("REQUEST_VIEW") && <Link role="menuitem" to="/yeu-cau-cua-toi" onClick={() => setAccountMenuOpen(false)}><span aria-hidden="true">⇄</span> Yêu cầu của tôi</Link>}
                     {session.role === "STUDENT" && <Link role="menuitem" to="/diem-danh" onClick={() => setAccountMenuOpen(false)}><span aria-hidden="true">✓</span> Kết quả điểm danh</Link>}
                     {session.role === "STUDENT" && <Link role="menuitem" to="/lich-su-dang-ky" onClick={() => setAccountMenuOpen(false)}><span aria-hidden="true">↻</span> Lịch sử đăng ký & thanh toán</Link>}
                     {session.role === "TEACHER" && <Link role="menuitem" to="/giao-vien/khoa-hoc" onClick={() => setAccountMenuOpen(false)}><span aria-hidden="true">▣</span> Khóa học phụ trách</Link>}

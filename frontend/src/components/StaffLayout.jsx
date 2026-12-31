@@ -1,12 +1,21 @@
+import { useAccess } from "../access/useAccess";
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { SESSION_KEYS, clearSession } from "../utils/authSession";
 import { disconnectFirebaseChat } from "../services/firebaseChat";
 import SeasonalAccent from "./SeasonalAccent";
 
 export default function StaffLayout() {
+  const can = useAccess();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const required = {
+    "/staff/enrollments": "ENROLLMENT_VIEW",
+    "/staff/refunds": "REFUND_VIEW",
+    "/staff/requests": "REQUEST_VIEW",
+    "/staff/chat": "CONSULT_CHAT",
+  }[pathname.replace(/\/$/, "")];
   const logout = async () => {
     await disconnectFirebaseChat();
     clearSession();
@@ -25,15 +34,18 @@ export default function StaffLayout() {
           <NavLink to="/staff/profile" onClick={() => setOpen(false)}>
             <span className="nav-icon">S</span>Hồ sơ cá nhân
           </NavLink>
-          <NavLink to="/staff/enrollments" onClick={() => setOpen(false)}>
+          {can("ENROLLMENT_VIEW") && <NavLink to="/staff/enrollments" onClick={() => setOpen(false)}>
             <span className="nav-icon">✓</span>Đăng ký học
-          </NavLink>
-          <NavLink to="/staff/refunds" onClick={() => setOpen(false)}>
+          </NavLink>}
+          {can("REFUND_VIEW") && <NavLink to="/staff/refunds" onClick={() => setOpen(false)}>
             <span className="nav-icon">↩</span>Hoàn tiền
-          </NavLink>
-          <NavLink to="/staff/chat" onClick={() => setOpen(false)}>
+          </NavLink>}
+          {can("CONSULT_CHAT") && <NavLink to="/staff/chat" onClick={() => setOpen(false)}>
             <span className="nav-icon">C</span>Tin nhắn học viên
-          </NavLink>
+          </NavLink>}
+          {can("REQUEST_VIEW") && <NavLink to="/staff/requests" onClick={() => setOpen(false)}>
+            <span className="nav-icon">↔</span>Phiếu chuyển lớp
+          </NavLink>}
           <NavLink to="/staff/change-password" onClick={() => setOpen(false)}>
             <span className="nav-icon">🔒</span>Đổi mật khẩu
           </NavLink>
@@ -68,7 +80,7 @@ export default function StaffLayout() {
             <button className="logout-button" onClick={logout} type="button">Đăng xuất</button>
           </div>
         </header>
-        <div className="page-container"><Outlet /></div>
+        <div className="page-container">{!required || can(required) ? <Outlet /> : <p role="status">Chưa có quyền truy cập chức năng này.</p>}</div>
       </main>
     </div>
   );

@@ -10,6 +10,7 @@ import {
 } from "../../components/AdminUi";
 import { apiData, apiError, formatDate } from "../../utils/api";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
+import PermissionDialog from "../../access/PermissionDialog";
 
 const statuses = ["ACTIVE", "INACTIVE", "LOCKED"];
 const emptyAccountForm = {
@@ -23,6 +24,7 @@ const emptyAccountForm = {
 };
 
 export default function UsersScreen() {
+  const [permissionUser, setPermissionUser] = useState(null);
   const [result, setResult] = useState({
     content: [],
     page: 0,
@@ -105,7 +107,9 @@ export default function UsersScreen() {
     setSavingAccount(true);
     setError("");
     try {
-      await authApis().post(endpoints["admin-create-user"], accountForm);
+      const payload = { ...accountForm };
+      if (payload.roleCode === "CONSULTANT") delete payload.password;
+      await authApis().post(endpoints["admin-create-user"], payload);
       setAccountForm(null);
       await load(0);
     } catch (requestError) {
@@ -151,10 +155,10 @@ export default function UsersScreen() {
             }
           >
             <option value="">Tất cả vai trò</option>
-            <option>ADMIN</option>
-            <option>CONSULTANT</option>
-            <option>TEACHER</option>
-            <option>STUDENT</option>
+            <option value="ADMIN">Quản trị viên</option>
+            <option value="CONSULTANT">Nhân viên</option>
+            <option value="TEACHER">Giảng viên</option>
+            <option value="STUDENT">Học viên</option>
           </select>
           <select value={sorting} onChange={(event) => setSorting(event.target.value)}>
             <option value="createdAt:desc">Mới tạo gần đây</option>
@@ -212,6 +216,8 @@ export default function UsersScreen() {
                     </td>
                     <td>{formatDate(user.createdAt)}</td>
                     <td>
+                      {["CONSULTANT","TEACHER","STUDENT"].includes(user.roleCode) &&
+                        <button type="button" className="link-button" onClick={() => setPermissionUser(user)}>Phân quyền</button>}
                       <button
                         className="link-button"
                         onClick={() => view(user.id)}
@@ -288,6 +294,7 @@ export default function UsersScreen() {
           </div>
         </Modal>
       )}
+      {permissionUser && <PermissionDialog user={permissionUser} close={() => setPermissionUser(null)} />}
       {accountForm && (
         <Modal title="Tạo tài khoản nội bộ" onClose={() => setAccountForm(null)}>
           <form onSubmit={createAccount}>
@@ -296,7 +303,7 @@ export default function UsersScreen() {
                 Vai trò
                 <select
                   value={accountForm.roleCode}
-                  onChange={(event) => setAccountForm({ ...accountForm, roleCode: event.target.value })}
+                  onChange={(event) => setAccountForm({ ...accountForm, roleCode: event.target.value, password: "" })}
                 >
                   <option value="CONSULTANT">Nhân viên tư vấn</option>
                   <option value="ADMIN">Quản trị viên</option>
@@ -314,10 +321,14 @@ export default function UsersScreen() {
                 Email
                 <input required type="email" maxLength="150" value={accountForm.email} onChange={(event) => setAccountForm({ ...accountForm, email: event.target.value })} />
               </label>
-              <label>
-                Mật khẩu ban đầu
-                <input required type="password" minLength="8" maxLength="100" value={accountForm.password} onChange={(event) => setAccountForm({ ...accountForm, password: event.target.value })} />
-              </label>
+              {accountForm.roleCode === "ADMIN" && (
+                <label>
+                  Mật khẩu ban đầu
+                  <input required type="password" autoComplete="new-password" minLength="8" maxLength="100"
+                    value={accountForm.password}
+                    onChange={(event) => setAccountForm({ ...accountForm, password: event.target.value })} />
+                </label>
+              )}
               <label>
                 Số điện thoại
                 <input pattern="0[0-9]{9}" value={accountForm.phoneNumber} onChange={(event) => setAccountForm({ ...accountForm, phoneNumber: event.target.value })} />
@@ -327,7 +338,11 @@ export default function UsersScreen() {
                 <input maxLength="255" value={accountForm.address} onChange={(event) => setAccountForm({ ...accountForm, address: event.target.value })} />
               </label>
             </div>
-            <p className="form-note">Mật khẩu cần có ít nhất một chữ thường, một chữ số và một ký tự đặc biệt.</p>
+            <p className="form-note">
+              {accountForm.roleCode === "ADMIN"
+                ? "Mật khẩu cần có 8–100 ký tự, gồm chữ thường, chữ số và ký tự đặc biệt."
+                : "Hệ thống tự đặt mật khẩu ban đầu cho nhân viên. Hãy nhắc nhân viên đổi mật khẩu khi đăng nhập lần đầu."}
+            </p>
             <div className="modal-actions">
               <button className="secondary-button" type="button" onClick={() => setAccountForm(null)}>Hủy</button>
               <button className="primary-button" disabled={savingAccount}>{savingAccount ? "Đang tạo..." : "Tạo tài khoản"}</button>

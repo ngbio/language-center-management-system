@@ -8,6 +8,8 @@ const navigation = [
   ["/admin/system-logs", "!", "Nhật ký hệ thống"],
   ["/admin", "▦", "Tổng quan"],
   ["/admin/users", "◎", "Người dùng"],
+  ["/admin/audit", "≡", "Nhật ký thao tác"],
+  ["/admin/requests", "↔", "Phiếu chuyển lớp"],
   ["/admin/languages", "文", "Ngôn ngữ"],
   ["/admin/levels", "⌁", "Trình độ"],
   ["/admin/courses", "▤", "Khóa học"],

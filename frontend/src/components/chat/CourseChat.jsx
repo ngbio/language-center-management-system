@@ -1,3 +1,4 @@
+import { useAccess } from "../../access/useAccess";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { authApis, endpoints } from "../../configs/Apis";
@@ -6,6 +7,8 @@ import "../../styles/CourseChat.css";
 
 export default function CourseChat({ courseId, title, teacher = false, free = false }) {
   const [open, setOpen] = useState(false);
+  const can = useAccess();
+  if (!can("COURSE_CHAT")) return null;
   return <>
     <button type="button" className="course-chat-trigger" onClick={() => setOpen(true)}>
       {teacher ? "Tin nhắn học viên" : "Chat với giảng viên"}

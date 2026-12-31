@@ -50,6 +50,7 @@ for (const role of ["STUDENT", "TEACHER"]) {
       const req = route.request();
       const path = new URL(req.url()).pathname;
       const reply = data => route.fulfill({ json: { status: 200, data } });
+      if (path === "/api/me/permissions") return reply({ role, permissions: ["COURSE_CHAT"] });
       if (path === "/api/courses") return reply({ content: [{ id: 7, courseName: "Kana", tuitionFee: 0 }] });
       if (path === "/api/chat/courses" || path === "/api/chat/courses/7") {
         return reply([{ roomKey: "free-7-3-4", courseId: 7, courseName: "Kana", className: "Khóa miễn phí", partnerName: partner, unread }]);
@@ -92,6 +93,7 @@ for (const role of ["STUDENT", "TEACHER"]) {
       const req = route.request();
       const path = new URL(req.url()).pathname;
       const reply = data => route.fulfill({ json: { status: 200, data } });
+      if (path === "/api/me/permissions") return reply({ role, permissions: ["COURSE_CHAT"] });
       if (path.endsWith("/me/courses")) return reply([{ id: 7, courseName: "Tiếng Nhật", tuitionFee: 100 }]);
       if (path.endsWith("/chat/courses/7")) return reply([
         { enrollmentId: 12, roomKey: "1-12-2-3", className: "N5 A", partnerName: "Lan" },

@@ -140,6 +140,7 @@ export const authApis = () => {
   instance.interceptors.response.use(
     (response) => response,
     (error) => {
+      if (error.response?.status === 403) window.dispatchEvent(new Event("permission-denied"));
       if (error.response?.status === 401) {
         clearSession();
         const loginPath = window.location.pathname.startsWith("/admin")
