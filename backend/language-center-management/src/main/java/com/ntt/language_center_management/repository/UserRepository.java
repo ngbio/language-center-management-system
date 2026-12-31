@@ -18,6 +18,15 @@ public interface UserRepository
 
     Optional<User> findByEmailIgnoreCase(String email);
 
+    interface ChatStudent {
+        Integer getId();
+        String getFullName();
+    }
+
+    @Query("select u.id as id, u.fullName as fullName from User u where u.id in :ids "
+        + "and u.status = 'ACTIVE' and u.roleId.roleCode = 'STUDENT'")
+    List<ChatStudent> activeChatStudents(@Param("ids") java.util.Set<Integer> ids);
+
     boolean existsByEmailIgnoreCase(String email);
 
     Optional<User> findByUsername(String username);

@@ -26,6 +26,24 @@ public interface EnrollmentRepository
 
   boolean existsByCourseClassId_Id(Integer courseClassId);
 
+  @Query("""
+      select new com.ntt.language_center_management.repository.projection.ChatEnrollment(
+        e.id, c.id, c.className, s.id, s.fullName, t.id, t.fullName, c.courseId.id, c.courseId.courseName)
+      from Enrollment e join e.courseClassId c
+      join e.studentId.userId s join c.teacherId.userId t
+      where (:courseId is null or c.courseId.id = :courseId) and (:enrollmentId is null or e.id = :enrollmentId)
+        and c.status in ('OPEN','FULL','IN_PROGRESS')
+        and e.enrollmentStatus = 'CONFIRMED'
+        and (e.paymentStatus = 'PAID' or (c.courseId.tuitionFee = 0 and e.amountDue = 0 and e.paymentStatus = 'PENDING'))
+        and (c.courseId.tuitionFee > 0 or (c.courseId.status = 'ACTIVE' and c.courseId.publicationStatus = 'PUBLISHED'))
+        and s.status = 'ACTIVE' and t.status = 'ACTIVE'
+        and ((:teacher = true and t.id = :userId) or (:teacher = false and s.id = :userId))
+      order by c.className, s.fullName
+      """)
+  List<com.ntt.language_center_management.repository.projection.ChatEnrollment> findChatEnrollments(
+      @Param("courseId") Integer courseId, @Param("enrollmentId") Integer enrollmentId,
+      @Param("userId") Integer userId, @Param("teacher") boolean teacher);
+
   long countByEnrollmentStatusAndPaymentStatus(
       EnrollmentStatus enrollmentStatus,
       EnrollmentPaymentStatus paymentStatus);

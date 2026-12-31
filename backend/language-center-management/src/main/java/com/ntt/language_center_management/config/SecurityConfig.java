@@ -162,6 +162,8 @@ public class SecurityConfig {
                     .authenticated()
                     .requestMatchers(HttpMethod.PUT, "/api/auth/change-password")
                     .authenticated()
+                    .requestMatchers("/api/chat/courses/**")
+                    .hasAnyRole("STUDENT", "TEACHER")
                     .requestMatchers("/api/chat/**")
                     .hasAnyRole("STUDENT", "CONSULTANT")
                     .requestMatchers("/api/auth/**")

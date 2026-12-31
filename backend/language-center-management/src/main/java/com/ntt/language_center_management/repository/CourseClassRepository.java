@@ -22,6 +22,19 @@ public interface CourseClassRepository
 
   boolean existsByClassCodeIgnoreCase(String classCode);
 
+  @Query("""
+      select distinct new com.ntt.language_center_management.repository.projection.ChatTeacher(
+        course.id, course.courseName, teacher.id, teacher.fullName)
+      from Courseclass c join c.courseId course join c.teacherId.userId teacher
+      where course.tuitionFee = 0 and course.status = 'ACTIVE' and course.publicationStatus = 'PUBLISHED'
+        and c.status in ('OPEN','FULL','IN_PROGRESS') and teacher.status = 'ACTIVE'
+        and (:courseId is null or course.id = :courseId)
+        and (:teacherId is null or teacher.id = :teacherId)
+      order by course.courseName, teacher.fullName
+      """)
+  List<com.ntt.language_center_management.repository.projection.ChatTeacher> freeChatTeachers(
+      @Param("courseId") Integer courseId, @Param("teacherId") Integer teacherId);
+
   boolean existsByClassCodeIgnoreCaseAndIdNot(String classCode, Integer id);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
