@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useOutletContext } from "react-router-dom";
+import StudentChatBubble from "../../components/chat/StudentChatBubble";
 import { Thread } from "../../components/chat/CourseChat";
 import { endpoints } from "../../configs/Apis";
 import { formatDateTime } from "../../utils/api";
@@ -20,6 +21,7 @@ export default function LearningMessagesScreen() {
   }
   return <section className="public-container cc-page">
     <h1>Tin nhắn học tập</h1>
+    {!teacher && <StudentChatBubble />}
     <p>{teacher ? "Trao đổi riêng với học viên theo từng khóa học." : "Chọn giảng viên để hỏi bài. Với khóa miễn phí, bạn có thể nhắn ngay mà không cần đăng ký lớp."}</p>
     {inbox.loading ? <p role="status">Đang tải hộp thư…</p>
       : inbox.error ? <p role="alert">{inbox.error} <button onClick={() => window.dispatchEvent(new Event("learning-chat-update"))}>Thử lại</button></p>
