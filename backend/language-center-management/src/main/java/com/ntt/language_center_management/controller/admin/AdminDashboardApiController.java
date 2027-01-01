@@ -10,6 +10,7 @@ import com.ntt.language_center_management.dto.response.UpcomingClassReportRespon
 import com.ntt.language_center_management.service.DashboardService;
 import java.time.LocalDate;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,12 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin")
+@RequiredArgsConstructor
 public class AdminDashboardApiController {
   private final DashboardService dashboardService;
-
-  public AdminDashboardApiController(DashboardService dashboardService) {
-    this.dashboardService = dashboardService;
-  }
 
   @GetMapping("/dashboard/summary")
   public ApiResponse<DashboardSummaryResponse> summary() {

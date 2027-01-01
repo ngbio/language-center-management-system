@@ -7,13 +7,13 @@ import com.ntt.language_center_management.enums.EnrollmentPaymentStatus;
 import com.ntt.language_center_management.enums.EnrollmentStatus;
 import java.time.Clock;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class EnrollmentFactory {
   private final Clock clock;
-
-  public EnrollmentFactory(Clock clock) { this.clock = clock; }
 
   public Enrollment createConfirmed(Student student, Courseclass courseClass) {
     Enrollment enrollment = new Enrollment();

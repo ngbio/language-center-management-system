@@ -7,13 +7,13 @@ import com.ntt.language_center_management.enums.EnrollmentPaymentStatus;
 import java.time.Clock;
 import java.util.Date;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class EnrollmentCancellationPolicy {
   private final Clock clock;
-
-  public EnrollmentCancellationPolicy(Clock clock) { this.clock = clock; }
 
   public void validate(Enrollment enrollment) {
     Courseclass courseClass = enrollment.getCourseClassId();

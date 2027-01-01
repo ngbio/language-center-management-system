@@ -6,6 +6,7 @@ import com.ntt.language_center_management.dto.response.StudentProfileResponse;
 import com.ntt.language_center_management.service.UserService;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,13 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/students/me/profile")
+@RequiredArgsConstructor
 public class StudentProfileApiController {
-
   private final UserService userService;
-
-  public StudentProfileApiController(UserService userService) {
-    this.userService = userService;
-  }
 
   @GetMapping
   public ApiResponse<StudentProfileResponse> getProfile(Principal principal) {

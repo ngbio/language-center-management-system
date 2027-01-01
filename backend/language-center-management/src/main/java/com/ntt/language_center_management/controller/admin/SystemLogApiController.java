@@ -3,15 +3,16 @@ package com.ntt.language_center_management.controller.admin;
 import com.ntt.language_center_management.dto.response.*;
 import com.ntt.language_center_management.service.SystemLogService;
 import java.time.LocalDateTime;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/system-logs")
+@RequiredArgsConstructor
 public class SystemLogApiController {
   private final SystemLogService systemLogService;
-  public SystemLogApiController(SystemLogService systemLogService) { this.systemLogService = systemLogService; }
 
   @GetMapping
   public ApiResponse<PageResponse<SystemLogResponse>> list(

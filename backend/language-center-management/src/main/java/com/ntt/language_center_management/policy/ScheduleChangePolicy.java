@@ -4,15 +4,14 @@ import com.ntt.language_center_management.enums.ClassStatus;
 import com.ntt.language_center_management.dto.request.ClassScheduleRequest;
 import com.ntt.language_center_management.entity.Courseclass;
 import com.ntt.language_center_management.repository.LessonRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class ScheduleChangePolicy {
   private final LessonRepository lessonRepository;
-  public ScheduleChangePolicy(LessonRepository lessonRepository) {
-    this.lessonRepository = lessonRepository;
-  }
 
   public void ensureClassAllowsScheduleChanges(Courseclass courseClass) {
     if (courseClass.getStatus() == ClassStatus.COMPLETED
@@ -41,5 +40,4 @@ public class ScheduleChangePolicy {
       throw new IllegalArgumentException("Không thể xóa lịch đã sinh buổi học");
     }
   }
-
 }

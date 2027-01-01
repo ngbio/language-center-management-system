@@ -22,11 +22,11 @@ Khi cần test đích danh:
 ```powershell
 ./mvnw.cmd -Dtest=UserServiceImplTest test
 ./mvnw.cmd -Dtest=EnrollmentControllerIntegrationTest test
-./mvnw.cmd "-Dtest=AccountAccessTest,PermissionHttpTest,CourseChatRepositoryTest" test
+./mvnw.cmd "-Dtest=AccountAccessTest,PermissionHttpTest,TransferWorkflowTest,CourseChatRepositoryTest" test
 ./mvnw.cmd "-Dtest=UserServiceImplTest,AdminCatalogUserControllerIntegrationTest,GoogleAuthServiceTest,GoogleAuthApiControllerIntegrationTest" test
 ```
 
-- `AccountAccessTest` chạy migration PQ trên H2 chế độ MySQL và kiểm tra Hibernate đọc dữ liệu được service ghi bằng JDBC. `PermissionHttpTest` kiểm tra quyền qua HTTP. Khi đổi schema hoặc khóa dòng, xem thêm `RowLockSqlTest` và `EnrollmentTransferQueryTest`.
+- `AccountAccessTest` chạy migration PQ trên H2 chế độ MySQL và kiểm tra Hibernate đọc dữ liệu được repository ghi bằng JDBC. `PermissionHttpTest` kiểm tra quyền qua HTTP. Khi đổi schema hoặc khóa dòng, xem thêm `RowLockSqlTest` và `EnrollmentTransferQueryTest`.
 - Chat học tập có `CourseChatIntegrationTest`, `CourseChatRepositoryTest` và `FirebaseChatServiceImplTest`. Khi thay Firebase Rules, kiểm tra độc lập phiên tư vấn đang mở trên môi trường thử nghiệm.
 - Ưu tiên test cùng domain trước. Với thay đổi dùng chung, chạy `./mvnw.cmd verify` để kiểm tra toàn bộ backend theo CI.
 

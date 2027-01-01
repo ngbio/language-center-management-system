@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -44,8 +45,8 @@ import static com.ntt.language_center_management.policy.EnrollmentPolicy.CAPACIT
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class CourseClassServiceImpl implements CourseClassService {
-
   private static final Set<String> SORT_FIELDS =
       Set.of("classCode", "className", "startDate", "endDate", "appliedTuitionFee", "createdAt");
 
@@ -65,35 +66,6 @@ public class CourseClassServiceImpl implements CourseClassService {
   private final CourseClassTransitionPolicy transitionPolicy;
 
   private final CourseClassChangePolicy changePolicy;
-
-  public CourseClassServiceImpl(
-      CourseClassRepository courseClassRepository,
-      CourseRepository courseRepository,
-      TeacherRepository teacherRepository,
-      EnrollmentRepository enrollmentRepository,
-      ClassScheduleRepository classScheduleRepository,
-      CourseClassMapper courseClassMapper,
-      CourseMapper courseMapper,
-      ClassScheduleMapper classScheduleMapper,
-      CurrentUserResolver currentUserResolver,
-      ApplicationEventPublisher eventPublisher,
-      CourseClassOpeningPolicy openingPolicy,
-      CourseClassTransitionPolicy transitionPolicy,
-      CourseClassChangePolicy changePolicy) {
-    this.changePolicy = changePolicy;
-    this.transitionPolicy = transitionPolicy;
-    this.openingPolicy = openingPolicy;
-    this.courseClassRepository = courseClassRepository;
-    this.courseRepository = courseRepository;
-    this.teacherRepository = teacherRepository;
-    this.enrollmentRepository = enrollmentRepository;
-    this.classScheduleRepository = classScheduleRepository;
-    this.courseClassMapper = courseClassMapper;
-    this.courseMapper = courseMapper;
-    this.classScheduleMapper = classScheduleMapper;
-    this.currentUserResolver = currentUserResolver;
-    this.eventPublisher = eventPublisher;
-  }
 
   @Override
   @Transactional(readOnly = true)
@@ -418,5 +390,4 @@ public class CourseClassServiceImpl implements CourseClassService {
                 .toList()))
         .toList();
   }
-
 }

@@ -6,16 +6,14 @@ import com.ntt.language_center_management.exception.ChatUnavailableException;
 import com.ntt.language_center_management.repository.projection.ChatEnrollment;
 import java.util.*;
 import java.util.concurrent.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Only the Admin SDK accesses courseChats. Clients cannot select a Firebase path. */
 @Component
+@RequiredArgsConstructor
 public class CourseChatStore {
   private final Optional<FirebaseApp> app;
-
-  public CourseChatStore(Optional<FirebaseApp> app) {
-    this.app = app;
-  }
 
   private DatabaseReference root() {
     return FirebaseDatabase.getInstance(app.orElseThrow(

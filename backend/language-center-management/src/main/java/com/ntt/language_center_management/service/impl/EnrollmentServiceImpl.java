@@ -47,6 +47,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -58,8 +59,8 @@ import static com.ntt.language_center_management.policy.EnrollmentPolicy.CAPACIT
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class EnrollmentServiceImpl implements EnrollmentService {
-
   private static final Set<String> ENROLLMENT_SORT_FIELDS =
       Set.of("id", "enrollmentDate", "paymentDeadline", "amountDue", "enrollmentStatus", "paymentStatus");
 
@@ -80,42 +81,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
   private final EnrollmentFactory enrollmentFactory;
   private final EnrollmentLifecycle lifecycle;
   private final EnrollmentValidationPipelines pipelines;
-
-  public EnrollmentServiceImpl(
-      EnrollmentRepository enrollmentRepository,
-      CourseClassRepository courseClassRepository,
-      StudentRepository studentRepository,
-      UserRepository userRepository,
-      EnrollmentMapper enrollmentMapper,
-      CourseMapper courseMapper,
-      CourseClassMapper courseClassMapper,
-      ClassScheduleMapper classScheduleMapper,
-      ClassScheduleRepository classScheduleRepository,
-      CurrentUserResolver currentUserResolver,
-      EnrollmentAccessPolicy accessPolicy,
-      EnrollmentEligibilityPolicy eligibilityPolicy,
-      EnrollmentCancellationPolicy cancellationPolicy,
-      EnrollmentTransferPolicy transferPolicy,
-      EnrollmentFactory enrollmentFactory, EnrollmentLifecycle lifecycle, EnrollmentValidationPipelines pipelines) {
-    this.enrollmentRepository = enrollmentRepository;
-    this.courseClassRepository = courseClassRepository;
-    this.studentRepository = studentRepository;
-    this.userRepository = userRepository;
-    this.enrollmentMapper = enrollmentMapper;
-    this.courseMapper = courseMapper;
-    this.courseClassMapper = courseClassMapper;
-    this.classScheduleMapper = classScheduleMapper;
-    this.classScheduleRepository = classScheduleRepository;
-    this.currentUserResolver = currentUserResolver;
-    this.accessPolicy = accessPolicy;
-    this.eligibilityPolicy = eligibilityPolicy;
-    this.cancellationPolicy = cancellationPolicy;
-    this.transferPolicy = transferPolicy;
-    this.enrollmentFactory = enrollmentFactory;
-    this.lifecycle = lifecycle;
-    this.pipelines = pipelines;
-
-  }
+  private final jakarta.persistence.EntityManager entityManager;
 
   @Override
   public EnrollmentResponse enrollMe(CreateEnrollmentRequest request, Principal principal) {
@@ -279,7 +245,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
   public EnrollmentResponse transfer(Integer enrollmentId, TransferEnrollmentRequest request) {
     Enrollment enrollment = lockEnrollment(enrollmentId);
     eligibilityPolicy.validateActiveStudent(enrollment.getStudentId());
-    transferPolicy.validateSource(enrollment);
 
     Integer sourceClassId = enrollment.getCourseClassId().getId();
     Integer targetClassId = request.targetCourseClassId();
@@ -289,11 +254,14 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     Courseclass sourceClass = findLockedClass(lockedClasses, sourceClassId);
     Courseclass targetClass = findLockedClass(lockedClasses, targetClassId);
 
+    // Enrollment eagerly loads the source before the ordered class locks are acquired.
+    entityManager.refresh(sourceClass);
+    transferPolicy.validateSource(enrollment);
     pipelines.validateTransferTarget(EnrollmentValidationContext.transfer(
         enrollment.getStudentId(), sourceClass, targetClass, enrollment.getId()));
 
     enrollment.setCourseClassId(targetClass);
-    enrollment.setAmountDue(targetClass.getAppliedTuitionFee());
+
     try {
       Enrollment saved = enrollmentRepository.saveAndFlush(enrollment);
       reopenClassIfNeeded(sourceClass);

@@ -28,6 +28,9 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -35,8 +38,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "enrollment")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Enrollment implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -88,9 +93,6 @@ public class Enrollment implements Serializable {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "enrollmentId")
     private List<Attendance> attendanceList;
 
-    public Enrollment() {
-    }
-
     public Enrollment(Integer id) {
         this.id = id;
     }
@@ -102,110 +104,6 @@ public class Enrollment implements Serializable {
         this.amountDue = amountDue;
         setEnrollmentStatus(enrollmentStatus);
         setPaymentStatus(paymentStatus);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public Date getEnrollmentDate() {
-        return enrollmentDate;
-    }
-
-    public void setEnrollmentDate(Date enrollmentDate) {
-        this.enrollmentDate = enrollmentDate;
-    }
-
-    public BigDecimal getAmountDue() {
-        return amountDue;
-    }
-
-    public void setAmountDue(BigDecimal amountDue) {
-        this.amountDue = amountDue;
-    }
-
-    public EnrollmentStatus getEnrollmentStatus() {
-        return enrollmentStatus;
-    }
-
-    public void setEnrollmentStatus(EnrollmentStatus enrollmentStatus) {
-        this.enrollmentStatus = enrollmentStatus;
-    }
-
-    public EnrollmentPaymentStatus getPaymentStatus() {
-        return paymentStatus;
-    }
-
-    public void setPaymentStatus(EnrollmentPaymentStatus paymentStatus) {
-        this.paymentStatus = paymentStatus;
-    }
-
-    public Date getConfirmedAt() {
-        return confirmedAt;
-    }
-
-    public void setConfirmedAt(Date confirmedAt) {
-        this.confirmedAt = confirmedAt;
-    }
-
-    public Date getPaymentDeadline() {
-        return paymentDeadline;
-    }
-
-    public void setPaymentDeadline(Date paymentDeadline) {
-        this.paymentDeadline = paymentDeadline;
-    }
-
-    public Date getCancelledAt() {
-        return cancelledAt;
-    }
-
-    public void setCancelledAt(Date cancelledAt) {
-        this.cancelledAt = cancelledAt;
-    }
-
-    public String getCancellationReason() {
-        return cancellationReason;
-    }
-
-    public void setCancellationReason(String cancellationReason) {
-        this.cancellationReason = cancellationReason;
-    }
-
-    public Courseclass getCourseClassId() {
-        return courseClassId;
-    }
-
-    public void setCourseClassId(Courseclass courseClassId) {
-        this.courseClassId = courseClassId;
-    }
-
-    public Student getStudentId() {
-        return studentId;
-    }
-
-    public void setStudentId(Student studentId) {
-        this.studentId = studentId;
-    }
-
-    public List<Payment> getPaymentList() {
-        return paymentList;
-    }
-
-    public void setPaymentList(List<Payment> paymentList) {
-        this.paymentList = paymentList;
-    }
-
-    public List<Attendance> getAttendanceList() {
-        return attendanceList;
-    }
-
-    public void setAttendanceList(List<Attendance> attendanceList) {
-        this.attendanceList = attendanceList;
     }
 
     @Override

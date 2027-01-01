@@ -25,6 +25,9 @@ import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -32,8 +35,10 @@ import java.util.Date;
  */
 @Entity
 @Table(name = "payment")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Payment implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -82,9 +87,6 @@ public class Payment implements Serializable {
     @ManyToOne(optional = false)
     private Enrollment enrollmentId;
 
-    public Payment() {
-    }
-
     public Payment(Integer id) {
         this.id = id;
     }
@@ -97,94 +99,6 @@ public class Payment implements Serializable {
         this.amount = amount;
         setStatus(status);
         this.createdAt = createdAt;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getTransactionCode() {
-        return transactionCode;
-    }
-
-    public void setTransactionCode(String transactionCode) {
-        this.transactionCode = transactionCode;
-    }
-
-    public PaymentMethod getMethod() {
-        return method;
-    }
-
-    public void setMethod(PaymentMethod method) {
-        this.method = method;
-    }
-
-    public BigDecimal getAmount() {
-        return amount;
-    }
-
-    public void setAmount(BigDecimal amount) {
-        this.amount = amount;
-    }
-
-    public PaymentTransactionStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(PaymentTransactionStatus status) {
-        this.status = status;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getCompletedAt() {
-        return completedAt;
-    }
-
-    public void setCompletedAt(Date completedAt) {
-        this.completedAt = completedAt;
-    }
-
-    public String getReferenceCode() {
-        return referenceCode;
-    }
-
-    public void setReferenceCode(String referenceCode) {
-        this.referenceCode = referenceCode;
-    }
-
-    public String getErrorMessage() {
-        return errorMessage;
-    }
-
-    public void setErrorMessage(String errorMessage) {
-        this.errorMessage = errorMessage;
-    }
-
-    public Integer getSuccessfulEnrollmentId() {
-        return successfulEnrollmentId;
-    }
-
-    public void setSuccessfulEnrollmentId(Integer successfulEnrollmentId) {
-        this.successfulEnrollmentId = successfulEnrollmentId;
-    }
-
-    public Enrollment getEnrollmentId() {
-        return enrollmentId;
-    }
-
-    public void setEnrollmentId(Enrollment enrollmentId) {
-        this.enrollmentId = enrollmentId;
     }
 
     @Override

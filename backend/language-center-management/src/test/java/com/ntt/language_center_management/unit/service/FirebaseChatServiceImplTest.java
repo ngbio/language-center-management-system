@@ -1,5 +1,7 @@
 package com.ntt.language_center_management.unit.service;
 
+import com.ntt.language_center_management.service.PermissionService;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.never;
@@ -7,7 +9,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.google.firebase.auth.FirebaseAuth;
-import com.ntt.language_center_management.access.AccountAccess;
 import com.ntt.language_center_management.dto.response.UserResponse;
 import com.ntt.language_center_management.entity.User;
 import com.ntt.language_center_management.enums.AccountStatus;
@@ -34,7 +35,7 @@ class FirebaseChatServiceImplTest {
   @Mock private UserService userService;
   @Mock private UserRepository userRepository;
   @Mock private FirebaseAuth firebaseAuth;
-  @Mock private AccountAccess access;
+  @Mock private PermissionService access;
 
   private FirebaseChatServiceImpl service;
   private final Principal principal = () -> "student@example.com";

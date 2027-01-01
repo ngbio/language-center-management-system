@@ -1,5 +1,6 @@
 package com.ntt.language_center_management.controller.admin;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,13 +23,9 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin")
+@RequiredArgsConstructor
 public class ApiAdminUserController {
-
     private final UserService userService;
-
-    public ApiAdminUserController(UserService userService) {
-        this.userService = userService;
-    }
 
     @GetMapping("/users")
     public ApiResponse<PageResponse<UserResponse>> listUsers(

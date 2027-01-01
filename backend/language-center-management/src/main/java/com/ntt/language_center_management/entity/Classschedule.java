@@ -26,6 +26,9 @@ import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -33,8 +36,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "classschedule")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Classschedule implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -72,9 +77,6 @@ public class Classschedule implements Serializable {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "classScheduleId")
     private List<Lesson> lessonList;
 
-    public Classschedule() {
-    }
-
     public Classschedule(Integer id) {
         this.id = id;
     }
@@ -85,78 +87,6 @@ public class Classschedule implements Serializable {
         this.startTime = startTime;
         this.endTime = endTime;
         setDeliveryMode(deliveryMode);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public short getDayOfWeek() {
-        return dayOfWeek;
-    }
-
-    public void setDayOfWeek(short dayOfWeek) {
-        this.dayOfWeek = dayOfWeek;
-    }
-
-    public Date getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(Date startTime) {
-        this.startTime = startTime;
-    }
-
-    public Date getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(Date endTime) {
-        this.endTime = endTime;
-    }
-
-    public DeliveryMode getDeliveryMode() {
-        return deliveryMode;
-    }
-
-    public void setDeliveryMode(DeliveryMode deliveryMode) {
-        this.deliveryMode = deliveryMode;
-    }
-
-    public String getMeetingUrl() {
-        return meetingUrl;
-    }
-
-    public void setMeetingUrl(String meetingUrl) {
-        this.meetingUrl = meetingUrl;
-    }
-
-    public Courseclass getCourseClassId() {
-        return courseClassId;
-    }
-
-    public void setCourseClassId(Courseclass courseClassId) {
-        this.courseClassId = courseClassId;
-    }
-
-    public Room getRoomId() {
-        return roomId;
-    }
-
-    public void setRoomId(Room roomId) {
-        this.roomId = roomId;
-    }
-
-    public List<Lesson> getLessonList() {
-        return lessonList;
-    }
-
-    public void setLessonList(List<Lesson> lessonList) {
-        this.lessonList = lessonList;
     }
 
     @Override

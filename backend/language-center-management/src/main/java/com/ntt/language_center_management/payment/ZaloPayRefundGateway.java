@@ -5,6 +5,7 @@ import com.ntt.language_center_management.enums.RefundStatus;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ import static com.ntt.language_center_management.util.PaymentGatewayUtils.requir
 import tools.jackson.databind.JsonNode;
 
 @Service
+@RequiredArgsConstructor
 public class ZaloPayRefundGateway implements RefundGateway {
   private final RestClient restClient;
   @Value("${payment.zalopay.refund-endpoint}") private String zaloPayRefundEndpoint;
@@ -27,8 +29,6 @@ public class ZaloPayRefundGateway implements RefundGateway {
 
   @Autowired
   public ZaloPayRefundGateway() { this(RestClient.builder().build()); }
-
-  public ZaloPayRefundGateway(RestClient restClient) { this.restClient = restClient; }
 
   @Override public PaymentMethod method() { return PaymentMethod.ZALOPAY; }
 

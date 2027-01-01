@@ -30,12 +30,14 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import static com.ntt.language_center_management.policy.EnrollmentPolicy.CAPACITY_RESERVED_STATUSES;
 
 @Service
+@RequiredArgsConstructor
 public class BillingServiceImpl implements BillingService {
   private final EnrollmentRepository enrollmentRepository;
   private final PaymentRepository paymentRepository;
@@ -47,22 +49,6 @@ public class BillingServiceImpl implements BillingService {
   private final CourseClassRepository courseClassRepository;
 
   private final RefundEligibilityPolicy refundPolicy;
-
-  public BillingServiceImpl(EnrollmentRepository enrollmentRepository, PaymentRepository paymentRepository,
-      RefundRepository refundRepository, CurrentUserResolver currentUserResolver,
-      TransactionExecutor transactionExecutor, RefundGatewayRegistry gateways, EnrollmentLifecycle lifecycle,
-      CourseClassRepository courseClassRepository,
-      RefundEligibilityPolicy refundPolicy) {
-    this.refundPolicy = refundPolicy;
-    this.enrollmentRepository = enrollmentRepository;
-    this.paymentRepository = paymentRepository;
-    this.refundRepository = refundRepository;
-    this.currentUserResolver = currentUserResolver;
-    this.transactionExecutor = transactionExecutor;
-    this.gateways = gateways;
-    this.lifecycle = lifecycle;
-    this.courseClassRepository = courseClassRepository;
-  }
 
   @Override @Transactional(readOnly = true)
   public List<PaymentResponse> getPayments(Integer enrollmentId, Principal principal) {

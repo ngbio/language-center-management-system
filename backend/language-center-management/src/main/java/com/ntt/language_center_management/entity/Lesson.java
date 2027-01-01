@@ -26,6 +26,9 @@ import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -33,8 +36,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "lesson")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Lesson implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -69,9 +74,6 @@ public class Lesson implements Serializable {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "lessonId")
     private List<Attendance> attendanceList;
 
-    public Lesson() {
-    }
-
     public Lesson(Integer id) {
         this.id = id;
     }
@@ -80,78 +82,6 @@ public class Lesson implements Serializable {
         this.id = id;
         this.lessonDate = lessonDate;
         setStatus(status);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getTopic() {
-        return topic;
-    }
-
-    public void setTopic(String topic) {
-        this.topic = topic;
-    }
-
-    public Date getLessonDate() {
-        return lessonDate;
-    }
-
-    public void setLessonDate(Date lessonDate) {
-        this.lessonDate = lessonDate;
-    }
-
-    public Date getOriginalLessonDate() {
-        return originalLessonDate;
-    }
-
-    public void setOriginalLessonDate(Date originalLessonDate) {
-        this.originalLessonDate = originalLessonDate;
-    }
-
-    public String getRescheduleReason() {
-        return rescheduleReason;
-    }
-
-    public void setRescheduleReason(String rescheduleReason) {
-        this.rescheduleReason = rescheduleReason;
-    }
-
-    public Date getRescheduledAt() {
-        return rescheduledAt;
-    }
-
-    public void setRescheduledAt(Date rescheduledAt) {
-        this.rescheduledAt = rescheduledAt;
-    }
-
-    public LessonStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(LessonStatus status) {
-        this.status = status;
-    }
-
-    public Classschedule getClassScheduleId() {
-        return classScheduleId;
-    }
-
-    public void setClassScheduleId(Classschedule classScheduleId) {
-        this.classScheduleId = classScheduleId;
-    }
-
-    public List<Attendance> getAttendanceList() {
-        return attendanceList;
-    }
-
-    public void setAttendanceList(List<Attendance> attendanceList) {
-        this.attendanceList = attendanceList;
     }
 
     @Override

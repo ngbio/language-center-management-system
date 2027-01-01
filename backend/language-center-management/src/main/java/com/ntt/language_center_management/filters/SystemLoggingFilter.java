@@ -6,16 +6,16 @@ import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.security.Principal;
 import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+@RequiredArgsConstructor
+@Slf4j
 public class SystemLoggingFilter extends OncePerRequestFilter {
-  private static final Logger log = LoggerFactory.getLogger(SystemLoggingFilter.class);
   public static final String REQUEST_ID_HEADER = "X-Request-ID";
   private final SystemLogService systemLogService;
-  public SystemLoggingFilter(SystemLogService systemLogService) { this.systemLogService = systemLogService; }
 
   @Override protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
       FilterChain filterChain) throws ServletException, IOException {

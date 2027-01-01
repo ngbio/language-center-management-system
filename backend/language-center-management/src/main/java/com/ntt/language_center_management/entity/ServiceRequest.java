@@ -2,12 +2,17 @@ package com.ntt.language_center_management.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-/** Read model. The access services own writes and revision checks through JDBC. */
+/** Read model. Writes go through the JDBC repository. */
 @Entity
 @Immutable
 @Table(name = "service_requests")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class ServiceRequest {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,16 +46,12 @@ public class ServiceRequest {
   @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMP(3)")
   private Instant createdAt;
 
-  protected ServiceRequest() {}
-
-  public Long getId() { return id; }
-  public Integer getStudentUserId() { return studentUserId; }
-  public Integer getEnrollmentId() { return enrollmentId; }
-  public Integer getSourceClassId() { return sourceClassId; }
-  public Integer getOpenEnrollmentId() { return openEnrollmentId; }
-  public String getStatus() { return status; }
-  public String getReason() { return reason; }
-  public String getInternalNote() { return internalNote; }
-  public Long getRevision() { return revision; }
-  public Instant getCreatedAt() { return createdAt; }
+  @Column(name = "target_class_id")
+  private Integer targetClassId;
+  @Column(name = "decided_by")
+  private Integer decidedBy;
+  @Column(name = "decided_at", columnDefinition = "TIMESTAMP(3)")
+  private Instant decidedAt;
+  @Column(name = "decision_reason", length = 500)
+  private String decisionReason;
 }

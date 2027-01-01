@@ -100,7 +100,7 @@ class EnrollmentServiceImplTest {
         new EnrollmentCancellationPolicy(Clock.systemUTC()), new EnrollmentTransferPolicy(Clock.systemUTC()),
         new EnrollmentFactory(Clock.systemUTC()), new EnrollmentLifecycle(java.time.Clock.systemUTC()),
         new com.ntt.language_center_management.validation.EnrollmentValidationPipelines(
-            new EnrollmentEligibilityPolicy(enrollments), new EnrollmentTransferPolicy(Clock.systemUTC())));
+            new EnrollmentEligibilityPolicy(enrollments), new EnrollmentTransferPolicy(Clock.systemUTC())), mock(jakarta.persistence.EntityManager.class));
     response = mock(EnrollmentResponse.class);
     when(mapper.toResponse(any(Enrollment.class))).thenReturn(response);
     when(enrollments.saveAndFlush(any(Enrollment.class)))
@@ -280,7 +280,7 @@ class EnrollmentServiceImplTest {
     Courseclass target = openClass(10, 2, "120000", 30);
     target.setCourseId(course);
     Enrollment enrollment = enrollment(15, student, source,
-        EnrollmentStatus.CONFIRMED, EnrollmentPaymentStatus.PENDING);
+        EnrollmentStatus.CONFIRMED, EnrollmentPaymentStatus.PAID);
     when(enrollments.lockById(15)).thenReturn(Optional.of(enrollment));
     when(classes.lockById(10)).thenReturn(Optional.of(target));
     when(classes.lockById(20)).thenReturn(Optional.of(source));
@@ -294,7 +294,7 @@ class EnrollmentServiceImplTest {
     order.verify(classes).lockById(10);
     order.verify(classes).lockById(20);
     assertThat(enrollment.getCourseClassId()).isSameAs(target);
-    assertThat(enrollment.getAmountDue()).isEqualByComparingTo("120000");
+    assertThat(enrollment.getAmountDue()).isEqualByComparingTo("100000");
     assertThat(source.getStatus()).isEqualTo(ClassStatus.OPEN);
     assertThat(target.getStatus()).isEqualTo(ClassStatus.FULL);
     verify(enrollments).existsScheduleConflictExcludingEnrollment(eq(7), eq(15), eq(10), anySet());
@@ -403,7 +403,7 @@ class EnrollmentServiceImplTest {
     Courseclass target = openClass(20, 20, "120000", 30);
     target.setCourseId(new Course(2));
     Enrollment enrollment = enrollment(15, student, source,
-        EnrollmentStatus.CONFIRMED, EnrollmentPaymentStatus.PENDING);
+        EnrollmentStatus.CONFIRMED, EnrollmentPaymentStatus.PAID);
     when(enrollments.lockById(15)).thenReturn(Optional.of(enrollment));
     when(classes.lockById(10)).thenReturn(Optional.of(source));
     when(classes.lockById(20)).thenReturn(Optional.of(target));

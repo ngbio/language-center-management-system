@@ -13,8 +13,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Page;
@@ -27,8 +26,8 @@ import org.springframework.util.StringUtils;
 
 @Component
 @ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
+@Slf4j
 public class MailNotificationEventListener {
-  private static final Logger log = LoggerFactory.getLogger(MailNotificationEventListener.class);
   private static final Locale VIETNAMESE = Locale.forLanguageTag("vi-VN");
 
   private final MailGateway mailGateway;

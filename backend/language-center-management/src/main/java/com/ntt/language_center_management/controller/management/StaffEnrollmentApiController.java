@@ -11,6 +11,7 @@ import com.ntt.language_center_management.service.EnrollmentService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,13 +25,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class StaffEnrollmentApiController {
-
   private final EnrollmentService enrollmentService;
-
-  public StaffEnrollmentApiController(EnrollmentService enrollmentService) {
-    this.enrollmentService = enrollmentService;
-  }
 
   @GetMapping("/staff/enrollments")
   public ApiResponse<PageResponse<EnrollmentResponse>> search(
@@ -84,7 +81,7 @@ public class StaffEnrollmentApiController {
   @PostMapping("/staff/enrollments/{id}/transfer")
   public ApiResponse<EnrollmentResponse> transfer(
       @PathVariable Integer id, @Valid @RequestBody TransferEnrollmentRequest request) {
-    return new ApiResponse<>(
-        200, "Chuyển lớp thành công", enrollmentService.transfer(id, request));
+    throw new com.ntt.language_center_management.exception.ForbiddenException(
+        "Chỉ có thể chuyển lớp khi duyệt phiếu do học viên gửi");
   }
 }

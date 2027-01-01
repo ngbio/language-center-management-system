@@ -5,19 +5,16 @@ import com.ntt.language_center_management.entity.*;
 import com.ntt.language_center_management.exception.*;
 import com.ntt.language_center_management.repository.*;
 import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class QuizEditingPolicy {
   private final QuizAttemptRepository attempts;
   private final QuizQuestionRepository questions;
   private final QuizOptionRepository options;
-  public QuizEditingPolicy(QuizAttemptRepository attempts, QuizQuestionRepository questions, QuizOptionRepository options) {
-    this.attempts = attempts;
-    this.questions = questions;
-    this.options = options;
-  }
 
   public void editable(Quiz quiz) {
     if (!"DRAFT".equals(quiz.getStatus()) || attempts.existsByQuiz_Id(quiz.getId()))
@@ -44,5 +41,4 @@ public class QuizEditingPolicy {
       if (questions.findByQuiz_IdOrderByDisplayOrderAsc(quiz.getId()).size() >= 200)
         throw new IllegalArgumentException("Quiz tối đa 200 câu");
   }
-
 }

@@ -1,7 +1,8 @@
 package com.ntt.language_center_management.service.impl;
 
+import com.ntt.language_center_management.service.PermissionService;
+
 import com.google.firebase.auth.FirebaseAuth;
-import com.ntt.language_center_management.access.AccountAccess;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.ntt.language_center_management.dto.response.FirebaseChatTokenResponse;
 import com.ntt.language_center_management.dto.response.UserResponse;
@@ -19,25 +20,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class FirebaseChatServiceImpl implements FirebaseChatService {
   private static final Set<String> CHAT_ROLES = Set.of("STUDENT", "CONSULTANT");
   private final UserService userService;
   private final UserRepository userRepository;
   private final Optional<FirebaseAuth> firebaseAuth;
-  private final AccountAccess access;
-
-  public FirebaseChatServiceImpl(
-      UserService userService,
-      UserRepository userRepository,
-      Optional<FirebaseAuth> firebaseAuth, AccountAccess access) {
-    this.access = access;
-    this.userService = userService;
-    this.userRepository = userRepository;
-    this.firebaseAuth = firebaseAuth;
-  }
+  private final PermissionService access;
 
   @Override
   public FirebaseChatTokenResponse createToken(Principal principal) {

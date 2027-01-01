@@ -2,15 +2,14 @@ package com.ntt.language_center_management.service.impl;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class LessonReminderScheduler {
-  private static final Logger log = LoggerFactory.getLogger(LessonReminderScheduler.class);
   private final LessonReminderDispatchService dispatcher;
   private final ZoneId applicationZone;
   private final int lookbackMinutes;

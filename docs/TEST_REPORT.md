@@ -242,3 +242,34 @@ Một stack trace `Unexpected API error` có thể xuất hiện khi chạy `Glo
 - Tăng branch coverage cho các lớp còn nhiều nhánh tích hợp bên ngoài khi có môi trường sandbox ổn định.
 - Cân nhắc đặt quality gate JaCoCo sau khi phạm vi test chính đã hoàn thành.
 - Không phụ thuộc duy nhất vào coverage: assertion phải kiểm tra đúng kết quả và side effect nghiệp vụ.
+
+## M0–M1 · Kiểm thử chuyển lớp ngày 01/01/2027
+
+Kết quả đạt 118/118 test backend, gồm CL01–CL10 và hồi quy đăng ký, thanh toán, hoàn tiền, hủy, phân quyền. Playwright đạt 6/6, ESLint đạt trên các tệp giao diện và kịch bản đã kiểm tra.
+
+Các ca trong [TransferWorkflowTest](../backend/language-center-management/src/test/java/com/ntt/language_center_management/integration/service/TransferWorkflowTest.java) chạy trên H2 ở chế độ MySQL với JPA và JDBC. Dữ liệu được tạo bởi [EnrollmentFixture](../backend/language-center-management/src/test/java/com/ntt/language_center_management/integration/service/EnrollmentFixture.java). Kiểm thử phân quyền và HTTP được tách riêng trong AccountAccessTest, PermissionHttpTest và EnrollmentControllerIntegrationTest. [Playwright](../frontend/e2e/permissions.spec.js) chạy Chromium với API giả lập.
+
+| Ca | Kiểm chứng |
+|---|---|
+| CL01 | Chỉ chủ đăng ký được chọn lớp đích hợp lệ. Chặn thiếu lớp, cùng lớp và khác khóa. |
+| CL02 | Rút phiếu cũ, từ chối và chặn API trực tiếp kể cả với Admin. |
+| CL03 | Hai giao dịch duyệt cùng phiếu chỉ có một quyết định và một bản ghi duyệt đúng người. |
+| CL04 | Gửi trước một giây, chặn đúng giờ khai giảng lớp nguồn hoặc đích. Phiếu hết hiệu lực có thông báo. |
+| CL05 | Chặn lớp đầy, trùng lịch. Hai học viên tranh chỗ cuối chỉ một người chuyển thành công. |
+| CL06 | Kiểm tra lại trạng thái đăng ký, thanh toán, giao dịch và hoàn tiền đang chờ. |
+| CL07 | Lớp đích có giá khác. Phí gốc, trạng thái PAID và giao dịch thanh toán được giữ nguyên. |
+| CL08 | Gửi lặp nhận lại mã phiếu, chặn phiếu thứ hai. Hai lần duyệt cho phép A → B → C. |
+| CL09 | Ép ghi nhật ký thất bại để kiểm tra rollback. Ép lỗi ghi thông báo sau commit rồi thử lại, chỉ phát một thông báo. |
+| CL10 | Giữ ID đăng ký, lấy lịch lớp mới, mở lại lớp nguồn và đánh dấu lớp đích đầy, lưu người và thời điểm duyệt. |
+
+Chạy lại từ thư mục backend/language-center-management với JDK 25 và từ frontend với Chromium đã cài cho Playwright.
+
+```powershell
+mvn "-Dtest=TransferWorkflowTest,AccountAccessTest,PermissionHttpTest,*Payment*Test,*Refund*Test,*Enrollment*Test,*MoMo*Test,*Zalo*Test" test
+```
+
+```powershell
+npx playwright test e2e/permissions.spec.js --workers=1
+```
+
+Trên database ứng dụng chỉ kiểm tra metadata của các cột phiếu và khóa duy nhất cho open_enrollment_id, dedup_key. Các ca cạnh tranh và rollback không ghi dữ liệu thử vào database này.

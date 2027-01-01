@@ -1,26 +1,22 @@
 package com.ntt.language_center_management.controller.access;
 
-import com.ntt.language_center_management.access.AccountAccess;
-import com.ntt.language_center_management.access.AuditTrail;
 import com.ntt.language_center_management.access.PermissionCatalog;
-
 import com.ntt.language_center_management.dto.response.ApiResponse;
+import com.ntt.language_center_management.service.AuditService;
+import com.ntt.language_center_management.service.PermissionService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.Instant;
 import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class PermissionsController {
-  private final AccountAccess access;
-  private final AuditTrail audit;
-
-  public PermissionsController(AccountAccess access, AuditTrail audit) {
-    this.access = access;
-    this.audit = audit;
-  }
+  private final PermissionService access;
+  private final AuditService audit;
 
   public record Change(@NotNull @PositiveOrZero Long version, @NotNull Set<@NotBlank String> permissions,
       @NotBlank @Size(max = 500) String reason) {}

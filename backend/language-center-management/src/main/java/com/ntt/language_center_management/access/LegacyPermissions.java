@@ -1,6 +1,8 @@
 package com.ntt.language_center_management.access;
 
 import com.ntt.language_center_management.entity.User;
+import com.ntt.language_center_management.service.AuditService;
+import com.ntt.language_center_management.service.PermissionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -13,7 +15,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class LegacyPermissions {
   @Bean
-  WebMvcConfigurer permissionChecks(AccountAccess access, AuditTrail audit) {
+  WebMvcConfigurer permissionChecks(PermissionService access, AuditService audit) {
     return new WebMvcConfigurer() {
       @Override
       public void addInterceptors(InterceptorRegistry registry) {

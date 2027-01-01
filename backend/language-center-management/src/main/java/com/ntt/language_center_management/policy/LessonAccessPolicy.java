@@ -11,19 +11,16 @@ import com.ntt.language_center_management.repository.StudentRepository;
 import com.ntt.language_center_management.security.CurrentUserResolver;
 import java.security.Principal;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class LessonAccessPolicy {
   private final StudentRepository studentRepository;
   private final EnrollmentRepository enrollmentRepository;
   private final CurrentUserResolver currentUserResolver;
-  public LessonAccessPolicy(StudentRepository studentRepository, EnrollmentRepository enrollmentRepository, CurrentUserResolver currentUserResolver) {
-    this.studentRepository = studentRepository;
-    this.enrollmentRepository = enrollmentRepository;
-    this.currentUserResolver = currentUserResolver;
-  }
 
   public void ensureClassMember(Courseclass courseClass, Principal principal) {
     User user = findUser(principal);

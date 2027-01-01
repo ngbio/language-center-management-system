@@ -6,16 +6,14 @@ import com.ntt.language_center_management.enums.AccountStatus;
 import com.ntt.language_center_management.enums.ClassStatus;
 import com.ntt.language_center_management.exception.DuplicateResourceException;
 import com.ntt.language_center_management.repository.EnrollmentRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import static com.ntt.language_center_management.policy.EnrollmentPolicy.CAPACITY_RESERVED_STATUSES;
 
 @Component
+@RequiredArgsConstructor
 public class EnrollmentEligibilityPolicy {
   private final EnrollmentRepository enrollmentRepository;
-
-  public EnrollmentEligibilityPolicy(EnrollmentRepository enrollmentRepository) {
-    this.enrollmentRepository = enrollmentRepository;
-  }
 
   public void validateActiveStudent(Student student) {
     if (student.getUserId() == null || student.getUserId().getStatus() != AccountStatus.ACTIVE) {

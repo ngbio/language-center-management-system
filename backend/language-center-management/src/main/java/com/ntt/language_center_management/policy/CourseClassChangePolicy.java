@@ -7,17 +7,15 @@ import com.ntt.language_center_management.entity.Courseclass;
 import com.ntt.language_center_management.exception.DuplicateResourceException;
 import com.ntt.language_center_management.repository.CourseClassRepository;
 import com.ntt.language_center_management.repository.EnrollmentRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class CourseClassChangePolicy {
   private final CourseClassRepository courseClassRepository;
   private final EnrollmentRepository enrollmentRepository;
-  public CourseClassChangePolicy(CourseClassRepository courseClassRepository, EnrollmentRepository enrollmentRepository) {
-    this.courseClassRepository = courseClassRepository;
-    this.enrollmentRepository = enrollmentRepository;
-  }
 
   public void validateCode(String code, Integer id) {
     String normalized = code.trim().toUpperCase();
@@ -56,5 +54,4 @@ public class CourseClassChangePolicy {
       throw new IllegalArgumentException("Không thể xóa lớp đã có lịch sử đăng ký");
     }
   }
-
 }

@@ -23,11 +23,13 @@ import java.security.Principal;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
+@RequiredArgsConstructor
 public class CourseCurriculumServiceImpl implements CourseCurriculumService {
   private final CourseRepository courseRepository;
   private final CourseSectionRepository courseSectionRepository;
@@ -35,21 +37,6 @@ public class CourseCurriculumServiceImpl implements CourseCurriculumService {
   private final CourseCurriculumMapper courseCurriculumMapper;
   private final StudentRepository studentRepository;
   private final EnrollmentRepository enrollmentRepository;
-
-  public CourseCurriculumServiceImpl(
-      CourseRepository courseRepository,
-      CourseSectionRepository courseSectionRepository,
-      CourseContentRepository courseContentRepository,
-      CourseCurriculumMapper courseCurriculumMapper,
-      StudentRepository studentRepository,
-      EnrollmentRepository enrollmentRepository) {
-    this.courseRepository = courseRepository;
-    this.courseSectionRepository = courseSectionRepository;
-    this.courseContentRepository = courseContentRepository;
-    this.courseCurriculumMapper = courseCurriculumMapper;
-    this.studentRepository = studentRepository;
-    this.enrollmentRepository = enrollmentRepository;
-  }
 
   @Override
   public List<CourseSectionResponse> getPublishedSections(Integer courseId) {

@@ -4,6 +4,7 @@ import com.ntt.language_center_management.dto.request.RoomRequest;
 import com.ntt.language_center_management.dto.response.ApiResponse;
 import com.ntt.language_center_management.service.RoomService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,12 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/rooms")
+@RequiredArgsConstructor
 public class AdminRoomApiController {
   private final RoomService roomService;
-
-  public AdminRoomApiController(RoomService roomService) {
-    this.roomService = roomService;
-  }
 
   @GetMapping
   public ApiResponse<?> list(@RequestParam(required = false) String status) {

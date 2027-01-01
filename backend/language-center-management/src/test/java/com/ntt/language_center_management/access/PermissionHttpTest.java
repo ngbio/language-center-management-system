@@ -1,5 +1,9 @@
 package com.ntt.language_center_management.access;
 
+import com.ntt.language_center_management.service.AuditService;
+import com.ntt.language_center_management.service.PermissionService;
+import com.ntt.language_center_management.service.TransferRequestService;
+
 import com.ntt.language_center_management.config.SecurityConfig;
 import com.ntt.language_center_management.controller.access.PermissionsController;
 import com.ntt.language_center_management.controller.access.TransferDeskController;
@@ -28,9 +32,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({SecurityConfig.class, LegacyPermissions.class})
 class PermissionHttpTest {
   @Autowired MockMvc mvc;
-  @MockitoBean AccountAccess access;
-  @MockitoBean AuditTrail audit;
-  @MockitoBean TransferDesk desk;
+  @MockitoBean PermissionService access;
+  @MockitoBean AuditService audit;
+  @MockitoBean TransferRequestService desk;
   @MockitoBean EnrollmentService enrollments;
   @MockitoBean UserService users;
   @MockitoBean JwtUtils jwt;
@@ -54,15 +58,15 @@ class PermissionHttpTest {
   }
 
   @Test @WithMockUser(roles="STUDENT")
-  void studentCannotChooseClassOrWriteInternalNote() throws Exception {
+  void studentMustChooseClassAndCannotWriteInternalNote() throws Exception {
     mvc.perform(post("/api/students/me/enrollments/1/transfer-requests").contentType(MediaType.APPLICATION_JSON)
-        .content("{\"targetCourseClassId\":9}")).andExpect(status().isBadRequest());
+        .content("{}")).andExpect(status().isBadRequest());
     mvc.perform(patch("/api/staff/requests/5/note").contentType(MediaType.APPLICATION_JSON)
         .content("{\"version\":0,\"note\":\"abc\"}")).andExpect(status().isForbidden());
     verifyNoInteractions(desk);
-    when(desk.create(1, "")).thenReturn(7L);
+    when(desk.create(1, 9, "")).thenReturn(7L);
     mvc.perform(post("/api/students/me/enrollments/1/transfer-requests").contentType(MediaType.APPLICATION_JSON)
-        .content("{}")).andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(7));
+        .content("{\"targetCourseClassId\":9}")).andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(7));
   }
 
   @Test @WithMockUser(roles="CONSULTANT")

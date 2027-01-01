@@ -7,16 +7,15 @@ import com.ntt.language_center_management.entity.Courseclass;
 import com.ntt.language_center_management.entity.Room;
 import com.ntt.language_center_management.exception.ResourceNotFoundException;
 import com.ntt.language_center_management.repository.RoomRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.util.StringUtils;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class ScheduleLocationPolicy {
   private final RoomRepository roomRepository;
-  public ScheduleLocationPolicy(RoomRepository roomRepository) {
-    this.roomRepository = roomRepository;
-  }
 
   public Room validateLocation(ClassScheduleRequest request, Courseclass courseClass) {
     if (request.deliveryMode() == DeliveryMode.IN_PERSON) {

@@ -3,7 +3,6 @@ package com.ntt.language_center_management.service.impl;
 import com.ntt.language_center_management.enums.CatalogStatus;
 import com.ntt.language_center_management.enums.PublicationStatus;
 
-
 import com.ntt.language_center_management.dto.request.CourseRequest;
 import com.ntt.language_center_management.dto.response.CourseResponse;
 import com.ntt.language_center_management.dto.response.PageResponse;
@@ -16,6 +15,7 @@ import com.ntt.language_center_management.repository.LevelRepository;
 import com.ntt.language_center_management.service.CourseService;
 import java.util.Date;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -27,6 +27,7 @@ import static com.ntt.language_center_management.util.TextUtils.trimToNull;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class CourseServiceImpl implements CourseService {
   private static final Set<String> STATUSES = Set.of("ACTIVE", "INACTIVE");
   private static final Set<String> PUBLICATION_STATUSES =
@@ -36,15 +37,6 @@ public class CourseServiceImpl implements CourseService {
   private final CourseRepository courseRepository;
   private final LevelRepository levelRepository;
   private final CourseMapper courseMapper;
-
-  public CourseServiceImpl(
-      CourseRepository courseRepository,
-      LevelRepository levelRepository,
-      CourseMapper courseMapper) {
-    this.courseRepository = courseRepository;
-    this.levelRepository = levelRepository;
-    this.courseMapper = courseMapper;
-  }
 
   @Override
   @Transactional(readOnly = true)
@@ -242,5 +234,4 @@ public class CourseServiceImpl implements CourseService {
       throw new IllegalArgumentException("Trạng thái xuất bản khóa học không hợp lệ");
     return status;
   }
-
 }

@@ -2,12 +2,17 @@ package com.ntt.language_center_management.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-/** Read model. The access services own writes and revision checks through JDBC. */
+/** Read model. Writes go through the JDBC repository. */
 @Entity
 @Immutable
 @Table(name = "business_audit")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class BusinessAudit {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,16 +42,4 @@ public class BusinessAudit {
 
   @Column(name = "happened_at", nullable = false, columnDefinition = "TIMESTAMP(3)")
   private Instant happenedAt;
-
-  protected BusinessAudit() {}
-
-  public Long getId() { return id; }
-  public Integer getActorId() { return actorId; }
-  public String getActorName() { return actorName; }
-  public Integer getTargetUserId() { return targetUserId; }
-  public Long getRequestId() { return requestId; }
-  public String getActionCode() { return actionCode; }
-  public String getResultCode() { return resultCode; }
-  public String getDetail() { return detail; }
-  public Instant getHappenedAt() { return happenedAt; }
 }

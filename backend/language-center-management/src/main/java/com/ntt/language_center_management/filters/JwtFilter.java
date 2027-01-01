@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,19 +23,13 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.ObjectMapper;
 
+@RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
-
   private static final String BEARER_PREFIX = "Bearer ";
 
   private final JwtUtils jwtUtils;
   private final UserService userService;
   private final ObjectMapper objectMapper;
-
-  public JwtFilter(JwtUtils jwtUtils, UserService userService, ObjectMapper objectMapper) {
-    this.jwtUtils = jwtUtils;
-    this.userService = userService;
-    this.objectMapper = objectMapper;
-  }
 
   @Override
   protected void doFilterInternal(

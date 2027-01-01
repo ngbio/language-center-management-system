@@ -8,13 +8,13 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.util.HtmlUtils;
 
 /** Plain renderer: all dynamic values are escaped, with no database or HTTP dependencies. */
+@RequiredArgsConstructor
 public final class HtmlInvoiceRenderer implements InvoiceRenderer {
   private final ZoneId zone;
-
-  public HtmlInvoiceRenderer(ZoneId zone) { this.zone = zone; }
 
   @Override
   public ExportedDocument render(InvoiceResponse invoice) {

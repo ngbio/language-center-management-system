@@ -3,14 +3,16 @@ package com.ntt.language_center_management.payment;
 import com.ntt.language_center_management.exception.PaymentGatewayException;
 import java.net.URI;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClientResponseException;
 import static com.ntt.language_center_management.util.PaymentGatewayUtils.requireConfig;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class GatewaySupport {
-  private GatewaySupport() {}
   static void requirePublicCallback(String value, String name) {
     requireConfig(value, name);
     try {

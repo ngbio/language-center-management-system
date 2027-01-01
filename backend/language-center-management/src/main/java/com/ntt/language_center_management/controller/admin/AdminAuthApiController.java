@@ -7,6 +7,7 @@ import com.ntt.language_center_management.dto.response.UserResponse;
 import com.ntt.language_center_management.service.UserService;
 import com.ntt.language_center_management.util.JwtUtils;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,15 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/auth")
+@RequiredArgsConstructor
 public class AdminAuthApiController {
-
   private final UserService userService;
   private final JwtUtils jwtUtils;
-
-  public AdminAuthApiController(UserService userService, JwtUtils jwtUtils) {
-    this.userService = userService;
-    this.jwtUtils = jwtUtils;
-  }
 
   @PostMapping("/login")
   public ResponseEntity<ApiResponse<LoginResponse>> login(

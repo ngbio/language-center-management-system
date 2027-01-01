@@ -6,34 +6,18 @@ import com.ntt.language_center_management.dto.request.*;
 import com.ntt.language_center_management.mapper.*;
 import com.ntt.language_center_management.policy.*;
 import com.ntt.language_center_management.repository.*;
-import com.ntt.language_center_management.security.CurrentUserResolver;
-import com.ntt.language_center_management.service.EnrollmentLifecycle;
-import com.ntt.language_center_management.service.impl.EnrollmentServiceImpl;
-import com.ntt.language_center_management.validation.EnrollmentValidationPipelines;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import java.util.Optional;
 import static com.ntt.language_center_management.policy.EnrollmentPolicy.CAPACITY_RESERVED_STATUSES;
 
 import com.ntt.language_center_management.entity.*;
 import com.ntt.language_center_management.enums.*;
-import com.ntt.language_center_management.factory.EnrollmentFactory;
-import com.ntt.language_center_management.policy.EnrollmentEligibilityPolicy;
-import com.ntt.language_center_management.repository.EnrollmentRepository;
-import com.ntt.language_center_management.repository.NotificationRepository;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import java.math.BigDecimal;
-import java.sql.Time;
-import java.time.Clock;
 import java.util.Date;
 import java.util.Properties;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.h2.jdbcx.JdbcDataSource;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
@@ -49,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringJUnitConfig(EnrollmentTransferQueryTest.Config.class)
 @Transactional
 @org.junit.jupiter.api.TestInstance(org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS)
-class EnrollmentTransferQueryTest {
+class EnrollmentTransferQueryTest extends EnrollmentFixture {
   @Configuration
   @EnableTransactionManagement
   @EnableJpaRepositories(basePackageClasses = EnrollmentRepository.class)
@@ -74,17 +58,6 @@ class EnrollmentTransferQueryTest {
     }
   }
 
-  @PersistenceContext EntityManager entityManager;
-  @Autowired EnrollmentRepository enrollments;
-  @Autowired NotificationRepository notifications;
-  @Autowired CourseClassRepository classes;
-  @Autowired StudentRepository students;
-  @Autowired DataSource dataSource;
-  private Student student;
-  private Course course;
-  private Courseclass target;
-  private Enrollment source;
-
   private java.sql.Connection schemaConnection;
 
   @org.junit.jupiter.api.BeforeAll
@@ -103,29 +76,6 @@ class EnrollmentTransferQueryTest {
   @org.junit.jupiter.api.AfterAll
   void closeSchemaConnection() throws Exception {
     if (schemaConnection != null) schemaConnection.close();
-  }
-
-  @BeforeEach
-  void fixtures() {
-    var role = persist(new Role(null, "STUDENT", "Học viên"));
-    var user = new User(null, "student", "test-hash", "Học viên", "student@example.com", AccountStatus.ACTIVE, new Date());
-    user.setRoleId(role);
-    persist(user);
-    student = new Student(null, "S001");
-    student.setUserId(user);
-    persist(student);
-    var language = persist(new Language(null, "EN", "English", CatalogStatus.ACTIVE));
-    var level = new Level(null, "A1", "Beginner", 1, CatalogStatus.ACTIVE);
-    level.setLanguageId(language);
-    persist(level);
-    course = new Course();
-    course.setCourseCode("EN-A1"); course.setCourseName("English A1"); course.setSlug("en-a1");
-    course.setTuitionFee(BigDecimal.TEN); course.setTotalSessions(10);
-    course.setStatus(CatalogStatus.ACTIVE); course.setCreatedAt(new Date()); course.setLevelId(level);
-    persist(course);
-    source = enrollment(scheduledClass("SOURCE"), EnrollmentStatus.CONFIRMED);
-    target = scheduledClass("TARGET");
-    entityManager.flush();
   }
 
   @Test
@@ -231,6 +181,7 @@ class EnrollmentTransferQueryTest {
   void transferCanReturnToClassWithCancelledAttempt() {
     enrollment(target, EnrollmentStatus.CANCELLED);
     entityManager.flush();
+    source.setPaymentStatus(EnrollmentPaymentStatus.PAID);
     registrationService().transfer(source.getId(), new TransferEnrollmentRequest(target.getId()));
     entityManager.flush();
     assertThat(enrollments.findById(source.getId()).orElseThrow().getCourseClassId().getId())
@@ -238,37 +189,4 @@ class EnrollmentTransferQueryTest {
     assertThat(enrollments.count()).isEqualTo(2);
   }
 
-  private EnrollmentServiceImpl registrationService() {
-    var clock = Clock.fixed(java.time.Instant.parse("2026-09-01T00:00:00Z"), java.time.ZoneOffset.UTC);
-    var eligibility = new EnrollmentEligibilityPolicy(enrollments);
-    var transfer = new EnrollmentTransferPolicy(clock);
-    var users = mock(UserRepository.class);
-    when(users.findByEmailIgnoreCase("student@example.com")).thenReturn(Optional.of(student.getUserId()));
-    var resolver = new CurrentUserResolver(users, students, mock(TeacherRepository.class));
-    return new EnrollmentServiceImpl(enrollments, classes, students, users,
-        mock(EnrollmentMapper.class), mock(CourseMapper.class), mock(CourseClassMapper.class),
-        mock(ClassScheduleMapper.class), mock(ClassScheduleRepository.class), resolver,
-        new EnrollmentAccessPolicy(), eligibility, new EnrollmentCancellationPolicy(clock), transfer,
-        new EnrollmentFactory(clock), new EnrollmentLifecycle(clock),
-        new EnrollmentValidationPipelines(eligibility, transfer));
-  }
-
-  private Courseclass scheduledClass(String code) {
-    var value = new Courseclass();
-    value.setClassCode(code); value.setClassName(code); value.setCourseId(course);
-    value.setStatus(ClassStatus.OPEN); value.setMaxStudents(20); value.setAppliedTuitionFee(BigDecimal.TEN);
-    value.setStartDate(java.sql.Date.valueOf("2026-10-01")); value.setEndDate(java.sql.Date.valueOf("2026-12-31"));
-    value.setCreatedAt(new Date()); persist(value);
-    var schedule = new Classschedule(null, (short) 2, Time.valueOf("18:00:00"), Time.valueOf("20:00:00"), DeliveryMode.ONLINE);
-    schedule.setCourseClassId(value); persist(schedule);
-    return value;
-  }
-
-  private Enrollment enrollment(Courseclass courseClass, EnrollmentStatus status) {
-    var enrollment = new EnrollmentFactory(Clock.systemUTC()).createConfirmed(student, courseClass);
-    enrollment.setEnrollmentStatus(status);
-    return persist(enrollment);
-  }
-
-  private <T> T persist(T value) { entityManager.persist(value); return value; }
 }

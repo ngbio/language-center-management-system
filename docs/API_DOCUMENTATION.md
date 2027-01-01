@@ -684,16 +684,20 @@ Staff đăng ký giúp cũng giữ chỗ ngay với `CONFIRMED + PENDING`; khôn
 
 `status`: `PENDING`, `CONFIRMED`, `CANCELLED`.
 
-### POST `/staff/enrollments/{id}/transfer`
+### Chuyển lớp qua phiếu
 
-- Quyền: ADMIN, CONSULTANT
-- Công dụng: chuyển một enrollment chưa thanh toán sang lớp khác.
+Học viên có quyền `REQUEST_CREATE` và đăng ký `CONFIRMED + PAID` có thể chọn lớp khác cùng khóa trước giờ khai giảng của cả hai lớp. Phiếu không giữ chỗ. Số tiền đã thanh toán được giữ nguyên.
 
-```json
-{
-  "targetCourseClassId": 2
-}
-```
+1. `GET /students/me/enrollments/{eid}/transfer-options` trả về các lớp hợp lệ với mã, tên, ngày khai giảng và lịch học.
+2. `POST /students/me/enrollments/{eid}/transfer-requests` nhận `{"targetCourseClassId":2,"reason":"Đổi giờ"}`. Lý do tối đa 500 ký tự. Gửi lại cùng lớp khi đang chờ sẽ nhận lại mã phiếu. Muốn chọn lớp khác, học viên phải rút phiếu cũ.
+3. `GET /students/me/requests/{id}` hoặc `GET /staff/requests/{id}` trả về chi tiết và `revision`. Học viên rút phiếu bằng `POST /students/me/requests/{id}/withdraw` với `{"version":0}`.
+4. Nhân viên có quyền `TRANSFER_DECIDE` gửi `POST /staff/requests/{id}/decision` với `{"version":0,"decision":"APPROVE"}` hoặc `{"version":0,"decision":"REJECT","reason":"Lớp đã đầy"}`. Dùng giá trị `revision` mới nhất cho `version`. Duyệt thành công chuyển lớp ngay và đóng phiếu với trạng thái `COMPLETED`. Từ chối bắt buộc ghi lý do và trả trạng thái `REJECTED`. Học viên nhận thông báo trong hệ thống.
+
+Mốc khai giảng là giờ bắt đầu sớm nhất có lịch trong ngày khai giảng, theo múi giờ ứng dụng. Nếu ngày đó không có lịch, dùng 00:00. Phiếu cũ thiếu lớp đích cần được rút và gửi lại.
+
+Hệ thống kiểm tra phiếu chờ mỗi phút. Khi đăng ký mất hiệu lực, lớp đã khai giảng hoặc đóng, phiếu chuyển sang `EXPIRED` và lưu lý do. Nếu lớp chỉ tạm hết chỗ, phiếu vẫn chờ và học viên có thể rút. Tác vụ thông báo chạy mỗi 15 giây, đọc quyết định đã lưu và thử lại các thông báo còn thiếu theo mã phiếu.
+
+API chuyển trực tiếp `POST /staff/enrollments/{id}/transfer` đã bị khóa (403).
 
 ---
 

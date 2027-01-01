@@ -9,6 +9,7 @@ import com.ntt.language_center_management.dto.response.ClassAttendanceSummaryRes
 import com.ntt.language_center_management.service.AttendanceService;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,12 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class AttendanceApiController {
   private final AttendanceService attendanceService;
-
-  public AttendanceApiController(AttendanceService attendanceService) {
-    this.attendanceService = attendanceService;
-  }
 
   @GetMapping("/lessons/{lessonId}/attendance")
   public ApiResponse<AttendanceSheetResponse> getSheet(

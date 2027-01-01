@@ -18,17 +18,15 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class LessonChangePolicy {
   private final AttendanceRepository attendanceRepository;
   private final LessonRepository lessonRepository;
-  public LessonChangePolicy(AttendanceRepository attendanceRepository, LessonRepository lessonRepository) {
-    this.attendanceRepository = attendanceRepository;
-    this.lessonRepository = lessonRepository;
-  }
 
   public void ensureNoAttendance(Lesson lesson) {
     if (attendanceRepository.existsByLessonId_Id(lesson.getId())) {
@@ -140,5 +138,4 @@ public class LessonChangePolicy {
           "Khoảng ngày và lịch lặp không đủ để sinh " + totalSessions + " buổi học");
     }
   }
-
 }

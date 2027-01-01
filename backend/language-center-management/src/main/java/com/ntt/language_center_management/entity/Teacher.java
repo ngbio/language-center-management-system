@@ -18,6 +18,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -25,8 +28,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "teacher")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Teacher implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,9 +59,6 @@ public class Teacher implements Serializable {
     @OneToMany(mappedBy = "teacherId")
     private List<Courseclass> courseclassList;
 
-    public Teacher() {
-    }
-
     public Teacher(Integer id) {
         this.id = id;
     }
@@ -65,62 +67,6 @@ public class Teacher implements Serializable {
         this.id = id;
         this.teacherCode = teacherCode;
         this.experienceYears = experienceYears;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getTeacherCode() {
-        return teacherCode;
-    }
-
-    public void setTeacherCode(String teacherCode) {
-        this.teacherCode = teacherCode;
-    }
-
-    public String getSpecialization() {
-        return specialization;
-    }
-
-    public void setSpecialization(String specialization) {
-        this.specialization = specialization;
-    }
-
-    public String getDegree() {
-        return degree;
-    }
-
-    public void setDegree(String degree) {
-        this.degree = degree;
-    }
-
-    public int getExperienceYears() {
-        return experienceYears;
-    }
-
-    public void setExperienceYears(int experienceYears) {
-        this.experienceYears = experienceYears;
-    }
-
-    public User getUserId() {
-        return userId;
-    }
-
-    public void setUserId(User userId) {
-        this.userId = userId;
-    }
-
-    public List<Courseclass> getCourseclassList() {
-        return courseclassList;
-    }
-
-    public void setCourseclassList(List<Courseclass> courseclassList) {
-        this.courseclassList = courseclassList;
     }
 
     @Override

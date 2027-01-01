@@ -5,12 +5,12 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PaymentGatewayUtils {
-
-  private PaymentGatewayUtils() {}
-
   public static void requireConfig(String value, String name) {
     if (!StringUtils.hasText(value) || value.startsWith("CHANGE_ME")) {
       throw new IllegalArgumentException("Thiếu cấu hình " + name);

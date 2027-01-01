@@ -5,7 +5,11 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class LevelRequest {
   private Integer id;
   @NotNull private Integer languageId;
@@ -26,60 +30,4 @@ public class LevelRequest {
 
   @NotNull
   private CatalogStatus status = CatalogStatus.ACTIVE;
-
-  public Integer getId() {
-    return id;
-  }
-
-  public void setId(Integer id) {
-    this.id = id;
-  }
-
-  public Integer getLanguageId() {
-    return languageId;
-  }
-
-  public void setLanguageId(Integer languageId) {
-    this.languageId = languageId;
-  }
-
-  public String getLevelCode() {
-    return levelCode;
-  }
-
-  public void setLevelCode(String levelCode) {
-    this.levelCode = levelCode;
-  }
-
-  public String getLevelName() {
-    return levelName;
-  }
-
-  public void setLevelName(String levelName) {
-    this.levelName = levelName;
-  }
-
-  public String getDescription() {
-    return description;
-  }
-
-  public void setDescription(String description) {
-    this.description = description;
-  }
-
-  public int getDisplayOrder() {
-    return displayOrder;
-  }
-
-  public void setDisplayOrder(int displayOrder) {
-    this.displayOrder = displayOrder;
-  }
-
-  public CatalogStatus getStatus() {
-    return status;
-  }
-
-  public void setStatus(CatalogStatus status) {
-    this.status = status;
-  }
 }

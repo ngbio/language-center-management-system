@@ -21,8 +21,6 @@ export default function EnrollmentManagementScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [transferEnrollment, setTransferEnrollment] = useState(null);
-  const [targetClassId, setTargetClassId] = useState("");
 
   const selectedClass = useMemo(
     () => classes.find((item) => String(item.id) === String(classId)),
@@ -124,30 +122,6 @@ export default function EnrollmentManagementScreen() {
     `Đã chuyển trạng thái đăng ký sang ${status}.`,
   );
 
-  const openTransferForm = (item) => {
-    const candidates = classes.filter((target) => target.id !== item.courseClassId && target.courseId === item.courseId && target.status === "OPEN");
-    setTransferEnrollment(item);
-    setTargetClassId(candidates.length ? String(candidates[0].id) : "");
-  };
-
-  const transferCandidates = transferEnrollment
-    ? classes.filter((target) => target.id !== transferEnrollment.courseClassId
-      && target.courseId === transferEnrollment.courseId
-      && target.status === "OPEN")
-    : [];
-
-  const transfer = (event) => {
-    event.preventDefault();
-    if (!transferEnrollment || !targetClassId) return;
-    perform(
-      () => authApis().post(endpoints["transfer-enrollment"](transferEnrollment.id), { targetCourseClassId: Number(targetClassId) }),
-      "Đã chuyển lớp cho học viên.",
-    ).then(() => {
-      setTransferEnrollment(null);
-      setTargetClassId("");
-    });
-  };
-
   const refund = async (item) => {
     const reason = window.prompt(`Nhập lý do hoàn toàn bộ học phí cho ${item.studentName}:`);
     if (!reason?.trim()) return;
@@ -177,7 +151,7 @@ export default function EnrollmentManagementScreen() {
   };
 
   return <>
-    <PageTitle eyebrow="TUYỂN SINH & XẾP LỚP" title="Quản lý đăng ký học" description="Xếp lớp, duyệt, hủy hoặc chuyển lớp cho học viên" />
+    <PageTitle eyebrow="TUYỂN SINH & XẾP LỚP" title="Quản lý đăng ký học" description="Xếp lớp, duyệt, hủy đăng ký hoặc hoàn tiền" />
     <ErrorAlert message={error} />
     {notice && <div className="alert enrollment-success">{notice}</div>}
     <section className="panel enrollment-admin-controls">
@@ -194,26 +168,11 @@ export default function EnrollmentManagementScreen() {
         <span className="record-count">{result.totalElements} đăng ký</span>
       </div>
       <div className="table-wrap"><table><thead><tr><th>Học viên</th><th>Lớp học</th><th>Ngày đăng ký</th><th>Hạn thanh toán</th><th>Học phí</th><th>Đăng ký</th><th>Thanh toán</th><th>Thao tác</th></tr></thead><tbody>
-        {loading ? <LoadingRows columns={8} /> : result.content.map((item) => <tr key={item.id}><td><strong>{item.studentName}</strong><small>{item.studentCode} · ID {item.studentId}</small></td><td><strong className="regular">{item.className}</strong><small>{item.classCode}</small></td><td>{formatDate(item.enrollmentDate)}</td><td>{item.paymentStatus === "PENDING" ? formatDateTime(item.paymentDeadline) : "—"}</td><td>{formatMoney(item.amountDue)}</td><td><StatusBadge value={item.enrollmentStatus} /></td><td><StatusBadge value={item.paymentStatus} /></td><td><div className="enrollment-row-actions"><button onClick={() => openDetails(item.id)}>Chi tiết</button>{can("ENROLLMENT_STATUS") && item.enrollmentStatus !== "CANCELLED" && item.paymentStatus !== "PAID" && <button disabled={saving} onClick={() => changeStatus(item, "CANCELLED")}>Hủy</button>}{can("ENROLLMENT_TRANSFER") && item.enrollmentStatus === "CONFIRMED" && item.paymentStatus === "PENDING" && <button disabled={saving} onClick={() => openTransferForm(item)}>Chuyển lớp</button>}{can("REFUND_CREATE") && item.paymentStatus === "PAID" && Number(item.amountDue) > 0 && <button disabled={saving} onClick={() => refund(item)}>Hoàn tiền</button>}</div></td></tr>)}
+        {loading ? <LoadingRows columns={8} /> : result.content.map((item) => <tr key={item.id}><td><strong>{item.studentName}</strong><small>{item.studentCode} · ID {item.studentId}</small></td><td><strong className="regular">{item.className}</strong><small>{item.classCode}</small></td><td>{formatDate(item.enrollmentDate)}</td><td>{item.paymentStatus === "PENDING" ? formatDateTime(item.paymentDeadline) : "—"}</td><td>{formatMoney(item.amountDue)}</td><td><StatusBadge value={item.enrollmentStatus} /></td><td><StatusBadge value={item.paymentStatus} /></td><td><div className="enrollment-row-actions"><button onClick={() => openDetails(item.id)}>Chi tiết</button>{can("ENROLLMENT_STATUS") && item.enrollmentStatus !== "CANCELLED" && item.paymentStatus !== "PAID" && <button disabled={saving} onClick={() => changeStatus(item, "CANCELLED")}>Hủy</button>}{can("REFUND_CREATE") && item.paymentStatus === "PAID" && Number(item.amountDue) > 0 && <button disabled={saving} onClick={() => refund(item)}>Hoàn tiền</button>}</div></td></tr>)}
       </tbody></table></div>
       {!loading && !result.content.length && <EmptyState message="Không có đăng ký phù hợp" />}
       <div className="pagination"><span>Trang {result.page + 1} / {Math.max(result.totalPages, 1)}</span><div><button disabled={result.page === 0} onClick={() => loadEnrollments(classId, result.page - 1)}>←</button><button disabled={result.page + 1 >= result.totalPages} onClick={() => loadEnrollments(classId, result.page + 1)}>→</button></div></div>
     </section>
     {details && <Modal title={`Chi tiết đăng ký #${details.id}`} onClose={() => setDetails(null)}><div className="detail-grid"><span>Học viên<strong>{details.studentName}</strong></span><span>Email<strong>{details.studentEmail}</strong></span><span>Mã học viên<strong>{details.studentCode}</strong></span><span>Lớp<strong>{details.classCode} · {details.className}</strong></span><span>Khóa học<strong>{details.courseCode} · {details.courseName}</strong></span><span>Học phí<strong>{formatMoney(details.amountDue)}</strong></span><span>Đăng ký<strong><StatusBadge value={details.enrollmentStatus} /></strong></span><span>Thanh toán<strong><StatusBadge value={details.paymentStatus} /></strong></span><span>Ngày đăng ký<strong>{formatDateTime(details.enrollmentDate)}</strong></span><span>Hạn thanh toán<strong>{formatDateTime(details.paymentDeadline)}</strong></span>{details.cancellationReason && <span className="field-wide">Lý do hủy<strong>{details.cancellationReason}</strong></span>}</div></Modal>}
-    {can("ENROLLMENT_TRANSFER") && transferEnrollment && <div className="modal-backdrop" role="presentation" onMouseDown={() => !saving && setTransferEnrollment(null)}>
-      <section className="modal" role="dialog" aria-modal="true" aria-labelledby="transfer-title" onMouseDown={(event) => event.stopPropagation()}>
-        <header><h2 id="transfer-title">Chuyển lớp học</h2><button type="button" className="icon-button" aria-label="Đóng" disabled={saving} onClick={() => setTransferEnrollment(null)}>×</button></header>
-        <form onSubmit={transfer}>
-          <div className="form-grid">
-            <label>Học viên<input value={`${transferEnrollment.studentName} · ${transferEnrollment.studentCode}`} disabled /></label>
-            <label>Khóa học<input value={transferEnrollment.courseName} disabled /></label>
-            <label className="field-wide">Lớp hiện tại<input value={`${transferEnrollment.classCode} · ${transferEnrollment.className}`} disabled /></label>
-            <label className="field-wide">Chọn lớp mới<select value={targetClassId} onChange={(event) => setTargetClassId(event.target.value)} required><option value="">Không có lớp phù hợp</option>{transferCandidates.map((target) => <option key={target.id} value={target.id}>{target.classCode} · {target.className} · khai giảng {formatDate(target.startDate)} · còn {target.availableSeats} chỗ</option>)}</select></label>
-          </div>
-          {!transferCandidates.length && <div className="alert info">Khóa học này hiện không có lớp OPEN khác để chuyển.</div>}
-          <div className="modal-actions"><button type="button" disabled={saving} onClick={() => setTransferEnrollment(null)}>Hủy</button><button type="submit" className="primary-button" disabled={saving || !targetClassId}>Xác nhận chuyển lớp</button></div>
-        </form>
-      </section>
-    </div>}
   </>;
 }

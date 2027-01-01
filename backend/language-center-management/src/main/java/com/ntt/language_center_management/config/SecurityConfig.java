@@ -1,7 +1,8 @@
 package com.ntt.language_center_management.config;
 
+import com.ntt.language_center_management.service.PermissionService;
+
 import com.ntt.language_center_management.filters.JwtFilter;
-import com.ntt.language_center_management.access.AccountAccess;
 import com.ntt.language_center_management.filters.SystemLoggingFilter;
 import com.ntt.language_center_management.service.SystemLogService;
 import com.ntt.language_center_management.service.UserService;
@@ -54,7 +55,7 @@ public class SecurityConfig {
       JwtUtils jwtUtils,
       UserService userService,
       Optional<SystemLogService> systemLogService,
-      Optional<AccountAccess> accountAccess,
+      Optional<PermissionService> accountAccess,
       ObjectMapper objectMapper)
       throws Exception {
     JwtFilter jwtFilter = new JwtFilter(jwtUtils, userService, objectMapper);

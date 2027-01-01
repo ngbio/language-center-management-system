@@ -22,6 +22,7 @@ public class EnrollmentValidationPipelines {
         schedule));
     transferTarget = new EnrollmentValidationPipeline(List.of(
         context -> transfer.validateSameCourse(context.sourceClass(), context.targetClass()),
+        context -> transfer.validateStart(context.targetClass()),
         capacity,
         context -> eligibility.validateNotAlreadyEnrolled(context.student(), context.targetClass(),
             "Học viên đang đăng ký lớp chuyển đến"),

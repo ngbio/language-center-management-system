@@ -11,19 +11,17 @@ import com.ntt.language_center_management.repository.RoomRepository;
 import com.ntt.language_center_management.service.RoomService;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class RoomServiceImpl implements RoomService {
   private static final Set<String> STATUSES = Set.of("ACTIVE", "MAINTENANCE", "INACTIVE");
   private final RoomRepository roomRepository;
-
-  public RoomServiceImpl(RoomRepository roomRepository) {
-    this.roomRepository = roomRepository;
-  }
 
   @Override
   @Transactional(readOnly = true)

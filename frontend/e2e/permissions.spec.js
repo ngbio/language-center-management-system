@@ -5,7 +5,7 @@ const catalog = [
   { code: "REQUEST_CHAT", label: "Chat trong phiếu", requires: "REQUEST_VIEW" },
 ];
 const account = { id: 17, fullName: "Lan", roleName: "Nhân viên", email: "lan@example.org", roleCode: "CONSULTANT", status: "ACTIVE" };
-const ticket = { id: 8, class_name: "N5-01", full_name: "Minh", status: "PENDING", revision: 0, reason: "Đổi giờ" };
+const ticket = { id: 8, target_class_id: 9, target_class_code: "N502", target_class_name: "N5-02", target_start_date: "2030-05-01", class_name: "N5-01", full_name: "Minh", status: "PENDING", revision: 0, reason: "Đổi giờ" };
 
 async function session(page, role, respond) {
   await page.addInitScript(value => {
@@ -82,6 +82,8 @@ test("Học viên gửi lý do, xem và rút phiếu, không thấy ghi chú", a
   await session(page, "STUDENT", (path, req) => {
     if (path === "/me/permissions") return { role: "STUDENT", permissions: ["REQUEST_VIEW", "REQUEST_CREATE", "REQUEST_WITHDRAW", "REQUEST_CHAT"] };
     if (path === "/students/me/enrollments") return [{ id: 7, className: "N5-01", enrollmentStatus: "CONFIRMED", paymentStatus: "PAID" }];
+    if (path.endsWith("/transfer-options")) return [{ id: 9, name: "N5-02", code: "N502", startDate: "2030-05-01",
+      schedule: [{ day_of_week: 1, start_time: "18:00:00", end_time: "20:00:00" }] }];
     if (path.endsWith("/transfer-requests")) { body = req.postDataJSON(); return { id: 8 }; }
     if (path === "/students/me/requests") return [ticket];
     if (path.endsWith("/requests/8")) return { ...ticket, status: withdrawn ? "CANCELLED" : "PENDING" };
@@ -89,12 +91,60 @@ test("Học viên gửi lý do, xem và rút phiếu, không thấy ghi chú", a
   });
   await page.goto("/lich-su-dang-ky");
   await page.getByRole("button", { name: "Yêu cầu chuyển lớp" }).click();
+  await expect(page.getByRole("button", { name: "Gửi yêu cầu" })).toBeDisabled();
+  await page.getByLabel("Lớp muốn chuyển").selectOption("9");
+  await expect(page.getByText("Thứ 2 18:00–20:00")).toBeVisible();
   await page.getByLabel(/Lý do/).fill("Đổi giờ");
   await page.getByRole("button", { name: "Gửi yêu cầu" }).click();
   await expect(page.getByRole("button", { name: "Rút yêu cầu" })).toBeVisible();
-  expect(body).toEqual({ reason: "Đổi giờ" });
+  expect(body).toEqual({ targetCourseClassId: 9, reason: "Đổi giờ" });
   await expect(page.getByLabel(/Ghi chú nội bộ/)).toHaveCount(0);
   page.on("dialog", dialog => dialog.accept());
   await page.getByRole("button", { name: "Rút yêu cầu" }).click();
   await expect(page.getByText("Đã rút phiếu.")).toBeVisible();
+});
+
+for (const approve of [true, false]) {
+  test(approve ? "Duyệt và chuyển lớp" : "Từ chối kèm lý do", async ({ page }) => {
+    let body;
+    await session(page, "CONSULTANT", (path, req) => {
+      if (path === "/me/permissions") return { role: "CONSULTANT", permissions: ["REQUEST_VIEW", "TRANSFER_DECIDE"] };
+      if (path.endsWith("/decision")) body = req.postDataJSON();
+      const row = body ? { ...ticket, status: approve ? "COMPLETED" : "REJECTED", decision_reason: body.reason } : ticket;
+      if (path === "/staff/requests") return [row];
+      if (path.endsWith("/requests/8")) return row;
+    });
+    await page.goto("/staff/requests?id=8");
+    page.on("dialog", dialog => dialog.accept());
+    const button = page.getByRole("button", { name: approve ? "Duyệt và chuyển lớp" : "Từ chối yêu cầu" });
+    if (!approve) {
+      await expect(button).toBeDisabled();
+      await page.getByLabel(/Lý do từ chối/).fill("Lớp đã đầy");
+    }
+    await button.click();
+    await expect(button).toHaveCount(0);
+    expect(body).toEqual(approve ? { version: 0, decision: "APPROVE" }
+      : { version: 0, decision: "REJECT", reason: "Lớp đã đầy" });
+    if (!approve) await expect(page.getByText("Lớp đã đầy")).toBeVisible();
+  });
+}
+
+test("Phiếu cũ cần rút và phiếu hết hiệu lực không cho duyệt", async ({ page }) => {
+  let expired = false;
+  await session(page, "CONSULTANT", path => {
+    if (path === "/me/permissions") return { role: "CONSULTANT", permissions: ["REQUEST_VIEW", "TRANSFER_DECIDE"] };
+    const row = expired
+      ? { ...ticket, status: "EXPIRED", decision_reason: "Lớp đã khai giảng" }
+      : { ...ticket, target_class_id: null, target_class_name: null };
+    if (path === "/staff/requests") return [row];
+    if (path.endsWith("/requests/8")) return row;
+  });
+  await page.goto("/staff/requests?id=8");
+  const approve = page.getByRole("button", { name: "Duyệt và chuyển lớp" });
+  await expect(approve).toBeDisabled();
+  await expect(page.getByText(/Học viên cần rút phiếu/)).toBeVisible();
+  expired = true;
+  await page.getByRole("button", { name: "Tải lại phiếu" }).click();
+  await expect(page.getByText("Lớp đã khai giảng")).toBeVisible();
+  await expect(approve).toHaveCount(0);
 });

@@ -33,6 +33,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -46,8 +47,8 @@ import static com.ntt.language_center_management.util.TextUtils.trimToNull;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-
   private static final String DEFAULT_ROLE_CODE = "STUDENT";
   private static final String INITIAL_CONSULTANT_PASSWORD = "123456";
   private static final String TEACHER_ROLE_CODE = "TEACHER";
@@ -68,31 +69,6 @@ public class UserServiceImpl implements UserService {
   private final AccountUniquenessValidator uniquenessValidator;
 
   private final PasswordChangePolicy passwordPolicy;
-
-  public UserServiceImpl(
-      UserRepository userRepository,
-      StudentRepository studentRepository,
-      TeacherRepository teacherRepository,
-      RoleRepository roleRepository,
-      UserMapper userMapper,
-      PasswordEncoder passwordEncoder,
-      CurrentUserResolver currentUserResolver,
-      NotificationService notificationService,
-      ApplicationEventPublisher eventPublisher,
-      AccountUniquenessValidator uniquenessValidator,
-      PasswordChangePolicy passwordPolicy) {
-    this.passwordPolicy = passwordPolicy;
-    this.uniquenessValidator = uniquenessValidator;
-    this.userRepository = userRepository;
-    this.studentRepository = studentRepository;
-    this.teacherRepository = teacherRepository;
-    this.roleRepository = roleRepository;
-    this.userMapper = userMapper;
-    this.passwordEncoder = passwordEncoder;
-    this.currentUserResolver = currentUserResolver;
-    this.notificationService = notificationService;
-    this.eventPublisher = eventPublisher;
-  }
 
   @Override
   @Transactional(readOnly = true)

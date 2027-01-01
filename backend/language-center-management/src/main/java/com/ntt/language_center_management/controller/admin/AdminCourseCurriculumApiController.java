@@ -5,15 +5,16 @@ import com.ntt.language_center_management.dto.response.*;
 import com.ntt.language_center_management.service.CourseCurriculumService;
 import jakarta.validation.Valid;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin")
+@RequiredArgsConstructor
 public class AdminCourseCurriculumApiController {
   private final CourseCurriculumService service;
-  public AdminCourseCurriculumApiController(CourseCurriculumService service) { this.service = service; }
 
   @GetMapping("/courses/{courseId}/sections")
   public ApiResponse<List<CourseSectionResponse>> sections(@PathVariable Integer courseId) {

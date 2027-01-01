@@ -9,8 +9,8 @@ import com.ntt.language_center_management.service.SystemLogService;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
 import java.util.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -19,10 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class SystemLogServiceImpl implements SystemLogService {
-  private static final Logger log = LoggerFactory.getLogger(SystemLogServiceImpl.class);
   private final SystemLogRepository repository;
-  public SystemLogServiceImpl(SystemLogRepository repository) { this.repository = repository; }
 
   @Override @Transactional(readOnly = true)
   public PageResponse<SystemLogResponse> search(String level, String eventType, String requestId,

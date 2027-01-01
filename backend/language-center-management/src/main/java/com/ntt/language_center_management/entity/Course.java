@@ -30,6 +30,10 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -37,8 +41,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "course")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Course implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -116,6 +122,8 @@ public class Course implements Serializable {
     @Column(name = "published_at")
     @Temporal(TemporalType.TIMESTAMP)
     private Date publishedAt;
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     @Basic(optional = false)
     @NotNull
     @Column(name = "is_featured")
@@ -137,9 +145,6 @@ public class Course implements Serializable {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "courseId")
     private List<Courseclass> courseclassList;
 
-    public Course() {
-    }
-
     public Course(Integer id) {
         this.id = id;
     }
@@ -159,204 +164,12 @@ public class Course implements Serializable {
         this.createdAt = createdAt;
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getCourseCode() {
-        return courseCode;
-    }
-
-    public void setCourseCode(String courseCode) {
-        this.courseCode = courseCode;
-    }
-
-    public String getCourseName() {
-        return courseName;
-    }
-
-    public void setCourseName(String courseName) {
-        this.courseName = courseName;
-    }
-
-    public String getSlug() {
-        return slug;
-    }
-
-    public void setSlug(String slug) {
-        this.slug = slug;
-    }
-
-    public String getShortDescription() {
-        return shortDescription;
-    }
-
-    public void setShortDescription(String shortDescription) {
-        this.shortDescription = shortDescription;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getThumbnailUrl() {
-        return thumbnailUrl;
-    }
-
-    public void setThumbnailUrl(String thumbnailUrl) {
-        this.thumbnailUrl = thumbnailUrl;
-    }
-
-    public String getBannerUrl() {
-        return bannerUrl;
-    }
-
-    public void setBannerUrl(String bannerUrl) {
-        this.bannerUrl = bannerUrl;
-    }
-
-    public String getTargetAudience() {
-        return targetAudience;
-    }
-
-    public void setTargetAudience(String targetAudience) {
-        this.targetAudience = targetAudience;
-    }
-
-    public String getPrerequisites() {
-        return prerequisites;
-    }
-
-    public void setPrerequisites(String prerequisites) {
-        this.prerequisites = prerequisites;
-    }
-
-    public String getLearningOutcomes() {
-        return learningOutcomes;
-    }
-
-    public void setLearningOutcomes(String learningOutcomes) {
-        this.learningOutcomes = learningOutcomes;
-    }
-
-    public String getSyllabusSummary() {
-        return syllabusSummary;
-    }
-
-    public void setSyllabusSummary(String syllabusSummary) {
-        this.syllabusSummary = syllabusSummary;
-    }
-
-    public String getCertificateInfo() {
-        return certificateInfo;
-    }
-
-    public void setCertificateInfo(String certificateInfo) {
-        this.certificateInfo = certificateInfo;
-    }
-
-    public BigDecimal getTuitionFee() {
-        return tuitionFee;
-    }
-
-    public void setTuitionFee(BigDecimal tuitionFee) {
-        this.tuitionFee = tuitionFee;
-    }
-
-    public int getTotalSessions() {
-        return totalSessions;
-    }
-
-    public void setTotalSessions(int totalSessions) {
-        this.totalSessions = totalSessions;
-    }
-
-    public Integer getDurationHours() {
-        return durationHours;
-    }
-
-    public void setDurationHours(Integer durationHours) {
-        this.durationHours = durationHours;
-    }
-
-    public CatalogStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(CatalogStatus status) {
-        this.status = status;
-    }
-
-    public PublicationStatus getPublicationStatus() {
-        return publicationStatus;
-    }
-
-    public void setPublicationStatus(PublicationStatus publicationStatus) {
-        this.publicationStatus = publicationStatus;
-    }
-
-    public Date getPublishedAt() {
-        return publishedAt;
-    }
-
-    public void setPublishedAt(Date publishedAt) {
-        this.publishedAt = publishedAt;
-    }
-
     public boolean getIsFeatured() {
         return isFeatured;
     }
 
     public void setIsFeatured(boolean isFeatured) {
         this.isFeatured = isFeatured;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public List<CourseSection> getCourseSectionList() {
-        return courseSectionList;
-    }
-
-    public void setCourseSectionList(List<CourseSection> courseSectionList) {
-        this.courseSectionList = courseSectionList;
-    }
-
-    public Level getLevelId() {
-        return levelId;
-    }
-
-    public void setLevelId(Level levelId) {
-        this.levelId = levelId;
-    }
-
-    public List<Courseclass> getCourseclassList() {
-        return courseclassList;
-    }
-
-    public void setCourseclassList(List<Courseclass> courseclassList) {
-        this.courseclassList = courseclassList;
     }
 
     @Override

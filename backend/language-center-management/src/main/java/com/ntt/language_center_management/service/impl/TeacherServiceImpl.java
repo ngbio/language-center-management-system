@@ -16,6 +16,7 @@ import com.ntt.language_center_management.security.CurrentUserResolver;
 import java.security.Principal;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -23,19 +24,11 @@ import org.springframework.util.StringUtils;
 import static com.ntt.language_center_management.util.TextUtils.trimToNull;
 
 @Service
+@RequiredArgsConstructor
 public class TeacherServiceImpl implements TeacherService {
   private final TeacherRepository teacherRepository;
   private final TeacherMapper teacherMapper;
   private final CurrentUserResolver currentUserResolver;
-
-  public TeacherServiceImpl(
-      TeacherRepository teacherRepository,
-      TeacherMapper teacherMapper,
-      CurrentUserResolver currentUserResolver) {
-    this.teacherRepository = teacherRepository;
-    this.teacherMapper = teacherMapper;
-    this.currentUserResolver = currentUserResolver;
-  }
 
   @Override
   @Transactional(readOnly = true)
@@ -79,5 +72,4 @@ public class TeacherServiceImpl implements TeacherService {
         teacher.getSpecialization(), teacher.getDegree(), teacher.getExperienceYears(),
         user.getStatus().name(), user.getCreatedAt(), user.getUpdatedAt());
   }
-
 }

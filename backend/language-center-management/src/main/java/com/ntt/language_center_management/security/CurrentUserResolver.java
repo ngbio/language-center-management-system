@@ -9,23 +9,16 @@ import com.ntt.language_center_management.repository.StudentRepository;
 import com.ntt.language_center_management.repository.TeacherRepository;
 import com.ntt.language_center_management.repository.UserRepository;
 import java.security.Principal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 @Component
+@RequiredArgsConstructor
 public class CurrentUserResolver {
   private final UserRepository userRepository;
   private final StudentRepository studentRepository;
   private final TeacherRepository teacherRepository;
-
-  public CurrentUserResolver(
-      UserRepository userRepository,
-      StudentRepository studentRepository,
-      TeacherRepository teacherRepository) {
-    this.userRepository = userRepository;
-    this.studentRepository = studentRepository;
-    this.teacherRepository = teacherRepository;
-  }
 
   public String requireEmail(Principal principal) {
     if (principal == null || !StringUtils.hasText(principal.getName())) {

@@ -5,6 +5,7 @@ import com.ntt.language_center_management.dto.request.LevelRequest;
 import com.ntt.language_center_management.dto.response.ApiResponse;
 import com.ntt.language_center_management.service.LevelService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,12 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/levels")
+@RequiredArgsConstructor
 public class AdminLevelApiController {
   private final LevelService levelService;
-
-  public AdminLevelApiController(LevelService levelService) {
-    this.levelService = levelService;
-  }
 
   @GetMapping
   public ApiResponse<?> list(

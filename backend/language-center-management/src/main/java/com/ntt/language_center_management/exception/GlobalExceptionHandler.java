@@ -2,8 +2,7 @@ package com.ntt.language_center_management.exception;
 
 import com.ntt.language_center_management.dto.response.ApiResponse;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -16,9 +15,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice(basePackages = "com.ntt.language_center_management.controller")
+@Slf4j
 public class GlobalExceptionHandler {
-  private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
   @ExceptionHandler(GoogleAccountLinkRequiredException.class)
   public ResponseEntity<ApiResponse<java.util.Map<String, Boolean>>> handleGoogleLinkRequired(
       GoogleAccountLinkRequiredException exception) {
@@ -79,14 +77,14 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(PaymentGatewayException.class)
   public ResponseEntity<ApiResponse<Void>> handlePaymentGateway(PaymentGatewayException exception) {
-    LOGGER.warn("Payment gateway request failed: {}", exception.getMessage());
+    log.warn("Payment gateway request failed: {}", exception.getMessage());
     return error(HttpStatus.BAD_GATEWAY, exception.getMessage());
   }
 
   @ExceptionHandler(ChatUnavailableException.class)
   public ResponseEntity<ApiResponse<Void>> handleChatUnavailable(
       ChatUnavailableException exception) {
-    LOGGER.warn("Firebase chat unavailable: {}", exception.getMessage());
+    log.warn("Firebase chat unavailable: {}", exception.getMessage());
     return error(HttpStatus.SERVICE_UNAVAILABLE, exception.getMessage());
   }
 
@@ -115,7 +113,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception exception) {
-    LOGGER.error("Unexpected API error", exception);
+    log.error("Unexpected API error", exception);
     return error(
         HttpStatus.INTERNAL_SERVER_ERROR,
         "Hệ thống gặp lỗi khi xử lý yêu cầu. Vui lòng thử lại hoặc kiểm tra log backend.");

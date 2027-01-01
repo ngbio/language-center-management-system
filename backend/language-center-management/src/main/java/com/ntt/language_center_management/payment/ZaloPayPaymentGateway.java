@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -26,6 +27,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
+@RequiredArgsConstructor
 public class ZaloPayPaymentGateway implements PaymentGateway {
   private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
   private final ObjectMapper objectMapper;
@@ -40,11 +42,6 @@ public class ZaloPayPaymentGateway implements PaymentGateway {
   @Autowired
   public ZaloPayPaymentGateway(ObjectMapper objectMapper) {
     this(objectMapper, RestClient.builder().build());
-  }
-
-  public ZaloPayPaymentGateway(ObjectMapper objectMapper, RestClient restClient) {
-    this.objectMapper = objectMapper;
-    this.restClient = restClient;
   }
 
   @Override public PaymentMethod method() { return PaymentMethod.ZALOPAY; }

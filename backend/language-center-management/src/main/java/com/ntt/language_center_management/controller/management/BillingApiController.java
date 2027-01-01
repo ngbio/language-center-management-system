@@ -11,6 +11,7 @@ import com.ntt.language_center_management.service.impl.InvoiceHtmlService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,17 +26,11 @@ import org.springframework.http.ResponseEntity;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class BillingApiController {
   private final BillingService billingService;
   private final InvoicePdfService invoicePdfService;
   private final InvoiceHtmlService invoiceHtmlService;
-
-  public BillingApiController(BillingService billingService, InvoicePdfService invoicePdfService,
-      InvoiceHtmlService invoiceHtmlService) {
-    this.billingService = billingService;
-    this.invoicePdfService = invoicePdfService;
-    this.invoiceHtmlService = invoiceHtmlService;
-  }
 
   @GetMapping("/enrollments/{id}/payments")
   public ApiResponse<List<PaymentResponse>> payments(@PathVariable Integer id, Principal principal) {

@@ -13,6 +13,7 @@ import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -20,12 +21,11 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.springframework.util.StringUtils;
 
+@RequiredArgsConstructor
 public final class PdfInvoiceRenderer implements InvoiceRenderer {
   private static final float MARGIN = 48;
   private static final float LINE_HEIGHT = 18;
   private final String fontPath;
-
-  public PdfInvoiceRenderer(String fontPath) { this.fontPath = fontPath; }
 
   @Override
   public ExportedDocument render(InvoiceResponse invoice) {

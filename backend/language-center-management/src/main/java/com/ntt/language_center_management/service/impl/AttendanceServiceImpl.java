@@ -36,8 +36,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -46,9 +46,9 @@ import static com.ntt.language_center_management.util.TextUtils.trimToNull;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
+@Slf4j
 public class AttendanceServiceImpl implements AttendanceService {
-  private static final Logger LOGGER = LoggerFactory.getLogger(AttendanceServiceImpl.class);
-
   private final AttendanceRepository attendanceRepository;
   private final LessonRepository lessonRepository;
   private final EnrollmentRepository enrollmentRepository;
@@ -58,23 +58,6 @@ public class AttendanceServiceImpl implements AttendanceService {
   private final AttendanceAccessPolicy accessPolicy;
 
   private final AttendanceUpdatePolicy updatePolicy;
-
-  public AttendanceServiceImpl(
-      AttendanceRepository attendanceRepository,
-      LessonRepository lessonRepository,
-      EnrollmentRepository enrollmentRepository,
-      StudentRepository studentRepository,
-      CourseClassRepository courseClassRepository,
-      AttendanceAccessPolicy accessPolicy,
-      AttendanceUpdatePolicy updatePolicy) {
-    this.updatePolicy = updatePolicy;
-    this.accessPolicy = accessPolicy;
-    this.attendanceRepository = attendanceRepository;
-    this.lessonRepository = lessonRepository;
-    this.enrollmentRepository = enrollmentRepository;
-    this.studentRepository = studentRepository;
-    this.courseClassRepository = courseClassRepository;
-  }
 
   @Override
   @Transactional(readOnly = true)
@@ -120,7 +103,7 @@ public class AttendanceServiceImpl implements AttendanceService {
       changes.add(attendance);
     }
     attendanceRepository.saveAll(changes);
-    LOGGER.info(
+    log.info(
         "Teacher {} saved attendance for lesson {} ({} students)",
         teacher.getUserId().getEmail(), lessonId, changes.size());
     return buildSheet(lesson);
@@ -137,7 +120,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     attendance.setNote(trimToNull(request.note()));
     attendance.setUpdatedAt(new Date());
     Attendance saved = attendanceRepository.save(attendance);
-    LOGGER.info(
+    log.info(
         "Teacher {} updated attendance {} for lesson {}",
         teacher.getUserId().getEmail(), attendanceId, lesson.getId());
     return toResponse(saved);
@@ -266,5 +249,4 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
     return principal.getName();
   }
-
 }

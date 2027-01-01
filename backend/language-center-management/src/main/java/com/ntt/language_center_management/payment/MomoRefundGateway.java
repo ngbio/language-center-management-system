@@ -7,6 +7,7 @@ import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ import static com.ntt.language_center_management.util.PaymentGatewayUtils.requir
 import tools.jackson.databind.JsonNode;
 
 @Service
+@RequiredArgsConstructor
 public class MomoRefundGateway implements RefundGateway {
   private final RestClient restClient;
   @Value("${payment.momo.refund-endpoint}") private String momoRefundEndpoint;
@@ -28,8 +30,6 @@ public class MomoRefundGateway implements RefundGateway {
 
   @Autowired
   public MomoRefundGateway() { this(RestClient.builder().build()); }
-
-  public MomoRefundGateway(RestClient restClient) { this.restClient = restClient; }
 
   @Override public PaymentMethod method() { return PaymentMethod.MOMO; }
 

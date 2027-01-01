@@ -6,6 +6,7 @@ import com.ntt.language_center_management.dto.response.CourseResponse;
 import com.ntt.language_center_management.dto.response.PageResponse;
 import com.ntt.language_center_management.service.CourseService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,12 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/admin/courses")
+@RequiredArgsConstructor
 public class AdminCourseApiController {
   private final CourseService courseService;
-
-  public AdminCourseApiController(CourseService courseService) {
-    this.courseService = courseService;
-  }
 
   @GetMapping
   public ApiResponse<PageResponse<CourseResponse>> search(

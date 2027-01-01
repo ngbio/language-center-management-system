@@ -25,7 +25,7 @@ function Status({ value }) {
   return <span className={"rq-status" + (value === "PENDING" ? " pending" : "")}>{labels[value] || value}</span>;
 }
 
-const labels = { PENDING: "Chờ duyệt", CANCELLED: "Đã rút" };
+const labels = { PENDING: "Chờ duyệt", CANCELLED: "Đã rút", COMPLETED: "Đã chuyển lớp", REJECTED: "Đã từ chối", EXPIRED: "Hết hiệu lực" };
 
 export default function RequestDesk({ student = false }) {
   const can = useAccess();
@@ -89,7 +89,7 @@ export default function RequestDesk({ student = false }) {
           {rows?.map(row => <button key={row.id} aria-pressed={String(row.id) === String(current)}
             onClick={() => setSearch({ id: String(row.id) })}>
             <span className="rq-line"><span>#{row.id}</span><Status value={row.status} /></span>
-            <strong>{row.class_name}</strong>
+            <strong>{row.class_name}{row.target_class_name && " → " + row.target_class_name}</strong>
             {!student && <span>{row.full_name}</span>}
             <small>{formatDate(row.created_at)}</small>
           </button>)}
@@ -108,6 +108,7 @@ export default function RequestDesk({ student = false }) {
 function Detail({ url, student, refresh }) {
   const can = useAccess();
   const [item, setItem] = useState(null);
+  const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -124,6 +125,25 @@ function Detail({ url, student, refresh }) {
     const timer = setTimeout(load, 0);
     return () => clearTimeout(timer);
   }, [load]);
+
+  async function decide(decision) {
+    const approve = decision === "APPROVE";
+    if (!window.confirm(approve
+      ? "Chuyển " + item.full_name + " sang lớp " + item.target_class_name + " ngay?"
+      : "Từ chối yêu cầu và gửi lý do cho học viên?")) return;
+    setBusy(true);
+    setNotice("");
+    setError("");
+    try {
+      await authApis().post(url + "/decision", {
+        version: item.revision, decision, reason: approve ? undefined : reason.trim(),
+      });
+      setNotice(approve ? "Đã chuyển lớp cho học viên." : "Đã từ chối yêu cầu.");
+      await load();
+      await refresh();
+    } catch (err) { setError(apiError(err)); }
+    finally { setBusy(false); }
+  }
 
   async function save() {
     if (student && !window.confirm("Rút yêu cầu chuyển lớp này?")) return;
@@ -153,6 +173,11 @@ function Detail({ url, student, refresh }) {
       {item && <>
         <div className="rq-line"><h2>{item.class_name}</h2><Status value={item.status} /></div>
         <p className="rq-info">{!student && item.full_name + " · "}Gửi lúc {formatDateTime(item.created_at)}</p>
+        <p>{item.target_class_id
+          ? "Lớp đích · " + item.target_class_code + " · " + item.target_class_name + " · Khai giảng " + formatDate(item.target_start_date)
+          : open ? "Phiếu cũ chưa có lớp đích. Học viên cần rút phiếu và chọn lớp mới." : "Chưa chọn lớp đích"}</p>
+        {item.decided_at && <p className="rq-info">{item.decided_by_name && item.decided_by_name + " · "}Xử lý lúc {formatDateTime(item.decided_at)}</p>}
+        {item.decision_reason && <div className="rq-reason"><strong>{item.status === "EXPIRED" ? "Lý do hết hiệu lực" : "Lý do từ chối"}</strong><p>{item.decision_reason}</p></div>}
         <div className="rq-reason"><strong>Lý do chuyển lớp</strong><p>{item.reason || "Không ghi lý do"}</p></div>
         {student && open && can("REQUEST_WITHDRAW") &&
           <button className="rq-withdraw" onClick={save} disabled={busy}>Rút yêu cầu</button>}
@@ -161,6 +186,15 @@ function Detail({ url, student, refresh }) {
             onChange={e => setNote(e.target.value)} /></label>
           {open && can("REQUEST_EDIT") &&
             <button className="rq-action" onClick={save} disabled={busy || note === item.internal_note}>Lưu ghi chú</button>}
+        </div>}
+        {!student && open && can("TRANSFER_DECIDE") && <div className="pq-form">
+          <button className="rq-action" disabled={busy || !item.target_class_id}
+            onClick={() => decide("APPROVE")}>Duyệt và chuyển lớp</button>
+          <label>Lý do từ chối (học viên sẽ thấy)
+            <textarea maxLength={500} disabled={busy} value={reason} onChange={e => setReason(e.target.value)} />
+          </label>
+          <button className="rq-withdraw" disabled={busy || !reason.trim()}
+            onClick={() => decide("REJECT")}>Từ chối yêu cầu</button>
         </div>}
       </>}
     </div>

@@ -22,6 +22,10 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -29,8 +33,10 @@ import java.io.Serializable;
  */
 @Entity
 @Table(name = "course_content")
+@NoArgsConstructor
+@Getter
+@Setter
 public class CourseContent implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -69,6 +75,8 @@ public class CourseContent implements Serializable {
     @NotNull
     @Column(name = "display_order")
     private int displayOrder;
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     @Basic(optional = false)
     @NotNull
     @Column(name = "is_preview")
@@ -82,9 +90,6 @@ public class CourseContent implements Serializable {
     @JoinColumn(name = "section_id", referencedColumnName = "id")
     @ManyToOne(optional = false)
     private CourseSection sectionId;
-
-    public CourseContent() {
-    }
 
     public CourseContent(Integer id) {
         this.id = id;
@@ -100,100 +105,12 @@ public class CourseContent implements Serializable {
         setPublicationStatus(publicationStatus);
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getSummary() {
-        return summary;
-    }
-
-    public void setSummary(String summary) {
-        this.summary = summary;
-    }
-
-    public String getContentHtml() {
-        return contentHtml;
-    }
-
-    public void setContentHtml(String contentHtml) {
-        this.contentHtml = contentHtml;
-    }
-
-    public String getAudioUrl() {
-        return audioUrl;
-    }
-
-    public void setAudioUrl(String audioUrl) {
-        this.audioUrl = audioUrl;
-    }
-
-    public String getVideoUrl() {
-        return videoUrl;
-    }
-
-    public void setVideoUrl(String videoUrl) {
-        this.videoUrl = videoUrl;
-    }
-
-    public String getDocumentUrl() {
-        return documentUrl;
-    }
-
-    public void setDocumentUrl(String documentUrl) {
-        this.documentUrl = documentUrl;
-    }
-
-    public CourseContentType getContentType() {
-        return contentType;
-    }
-
-    public void setContentType(CourseContentType contentType) {
-        this.contentType = contentType;
-    }
-
-    public int getDisplayOrder() {
-        return displayOrder;
-    }
-
-    public void setDisplayOrder(int displayOrder) {
-        this.displayOrder = displayOrder;
-    }
-
     public boolean getIsPreview() {
         return isPreview;
     }
 
     public void setIsPreview(boolean isPreview) {
         this.isPreview = isPreview;
-    }
-
-    public PublicationStatus getPublicationStatus() {
-        return publicationStatus;
-    }
-
-    public void setPublicationStatus(PublicationStatus publicationStatus) {
-        this.publicationStatus = publicationStatus;
-    }
-
-    public CourseSection getSectionId() {
-        return sectionId;
-    }
-
-    public void setSectionId(CourseSection sectionId) {
-        this.sectionId = sectionId;
     }
 
     @Override

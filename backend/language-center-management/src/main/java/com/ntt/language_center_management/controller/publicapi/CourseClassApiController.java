@@ -5,6 +5,7 @@ import com.ntt.language_center_management.dto.response.CourseClassResponse;
 import com.ntt.language_center_management.dto.response.PageResponse;
 import com.ntt.language_center_management.service.CourseClassService;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,13 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/classes")
+@RequiredArgsConstructor
 public class CourseClassApiController {
-
   private final CourseClassService courseClassService;
-
-  public CourseClassApiController(CourseClassService courseClassService) {
-    this.courseClassService = courseClassService;
-  }
 
   @GetMapping
   public ApiResponse<PageResponse<CourseClassResponse>> search(

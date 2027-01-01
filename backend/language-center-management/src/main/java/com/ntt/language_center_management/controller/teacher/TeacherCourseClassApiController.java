@@ -6,19 +6,16 @@ import com.ntt.language_center_management.dto.response.CourseResponse;
 import com.ntt.language_center_management.service.CourseClassService;
 import java.security.Principal;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/teachers/me")
+@RequiredArgsConstructor
 public class TeacherCourseClassApiController {
-
   private final CourseClassService courseClassService;
-
-  public TeacherCourseClassApiController(CourseClassService courseClassService) {
-    this.courseClassService = courseClassService;
-  }
 
   @GetMapping("/classes")
   public ApiResponse<List<CourseClassResponse>> getMyClasses(Principal principal) {

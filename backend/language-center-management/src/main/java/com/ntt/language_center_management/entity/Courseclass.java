@@ -27,6 +27,9 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -34,8 +37,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "courseclass")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Courseclass implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -95,9 +100,6 @@ public class Courseclass implements Serializable {
     @ManyToOne
     private Teacher teacherId;
 
-    public Courseclass() {
-    }
-
     public Courseclass(Integer id) {
         this.id = id;
     }
@@ -113,118 +115,6 @@ public class Courseclass implements Serializable {
         this.appliedTuitionFee = appliedTuitionFee;
         setStatus(status);
         this.createdAt = createdAt;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getClassCode() {
-        return classCode;
-    }
-
-    public void setClassCode(String classCode) {
-        this.classCode = classCode;
-    }
-
-    public String getClassName() {
-        return className;
-    }
-
-    public void setClassName(String className) {
-        this.className = className;
-    }
-
-    public Date getStartDate() {
-        return startDate;
-    }
-
-    public void setStartDate(Date startDate) {
-        this.startDate = startDate;
-    }
-
-    public Date getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(Date endDate) {
-        this.endDate = endDate;
-    }
-
-    public int getMaxStudents() {
-        return maxStudents;
-    }
-
-    public void setMaxStudents(int maxStudents) {
-        this.maxStudents = maxStudents;
-    }
-
-    public BigDecimal getAppliedTuitionFee() {
-        return appliedTuitionFee;
-    }
-
-    public void setAppliedTuitionFee(BigDecimal appliedTuitionFee) {
-        this.appliedTuitionFee = appliedTuitionFee;
-    }
-
-    public ClassStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ClassStatus status) {
-        this.status = status;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public List<Classschedule> getClassscheduleList() {
-        return classscheduleList;
-    }
-
-    public void setClassscheduleList(List<Classschedule> classscheduleList) {
-        this.classscheduleList = classscheduleList;
-    }
-
-    public List<Enrollment> getEnrollmentList() {
-        return enrollmentList;
-    }
-
-    public void setEnrollmentList(List<Enrollment> enrollmentList) {
-        this.enrollmentList = enrollmentList;
-    }
-
-    public Course getCourseId() {
-        return courseId;
-    }
-
-    public void setCourseId(Course courseId) {
-        this.courseId = courseId;
-    }
-
-    public Teacher getTeacherId() {
-        return teacherId;
-    }
-
-    public void setTeacherId(Teacher teacherId) {
-        this.teacherId = teacherId;
     }
 
     @Override

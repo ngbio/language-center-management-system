@@ -19,10 +19,10 @@
 - `STUDENT`: hồ sơ, enrollment, payment, khóa/lớp và điểm danh của bản thân.
 - `TEACHER`: lớp được phân công, lesson, attendance và hồ sơ giáo viên.
 
-Quyền cá nhân nằm ở `access/PermissionCatalog.java` và `AccountAccess.java`. Tài khoản mới nhận toàn bộ quyền của vai trò. Khi lưu, Admin gửi tập quyền được chọn. Backend kiểm tra `requires` và chỉ lưu các quyền đã bỏ. Quyền mới thêm vào danh mục mặc định có hiệu lực cả với tài khoản cũ chưa bị loại quyền đó.
+Quyền cá nhân nằm ở `access/PermissionCatalog.java` và `service/impl/PermissionServiceImpl.java`. Tài khoản mới nhận toàn bộ quyền của vai trò. Khi lưu, Admin gửi tập quyền được chọn. Backend kiểm tra `requires` và chỉ lưu các quyền đã bỏ. Quyền mới thêm vào danh mục mặc định có hiệu lực cả với tài khoản cũ chưa bị loại quyền đó.
 
 - Học viên có quyền chat tư vấn, chat học tập và thao tác trên phiếu của mình. Giảng viên có chat học tập và điểm danh lớp phụ trách.
-- Kiểm tra thứ tự matcher trong `SecurityConfig`, sau đó xem `LegacyPermissions.permission` theo HTTP method và mẫu URL của Spring MVC. Với phiếu, `TransferDesk` gọi `AccountAccess.require` và kiểm tra chủ phiếu.
+- Kiểm tra thứ tự matcher trong `SecurityConfig`, sau đó xem `LegacyPermissions.permission` theo HTTP method và mẫu URL của Spring MVC. Với phiếu, `TransferRequestServiceImpl` gọi `PermissionService.require` và kiểm tra chủ phiếu.
 - Khi thu hồi quyền, API đọc lại quyền ở yêu cầu tiếp theo. Chat tư vấn đang kết nối trực tiếp cần cả cờ `chatBlocked/lcm-user-{id}` và `firebase-database.rules.json` trên đúng dự án Firebase. Kiểm tra cấu hình Firebase khi thử thu hồi trên phiên đang mở.
 
 ## Endpoint auth

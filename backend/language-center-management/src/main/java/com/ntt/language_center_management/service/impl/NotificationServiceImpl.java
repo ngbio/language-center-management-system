@@ -11,21 +11,17 @@ import com.ntt.language_center_management.security.CurrentUserResolver;
 import com.ntt.language_center_management.service.NotificationService;
 import java.security.Principal;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class NotificationServiceImpl implements NotificationService {
   private final NotificationRepository notifications;
   private final CurrentUserResolver currentUserResolver;
-
-  public NotificationServiceImpl(
-      NotificationRepository notifications, CurrentUserResolver currentUserResolver) {
-    this.notifications = notifications;
-    this.currentUserResolver = currentUserResolver;
-  }
 
   @Override
   public void createWelcomeNotification(User user) {

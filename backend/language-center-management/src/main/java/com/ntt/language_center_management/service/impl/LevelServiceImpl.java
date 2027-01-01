@@ -14,27 +14,20 @@ import com.ntt.language_center_management.repository.LevelRepository;
 import com.ntt.language_center_management.service.LevelService;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class LevelServiceImpl implements LevelService {
   private static final Set<String> STATUSES = Set.of("ACTIVE", "INACTIVE");
 
   private final LevelRepository levelRepository;
   private final LanguageRepository languageRepository;
   private final LevelMapper levelMapper;
-
-  public LevelServiceImpl(
-      LevelRepository levelRepository,
-      LanguageRepository languageRepository,
-      LevelMapper levelMapper) {
-    this.levelRepository = levelRepository;
-    this.languageRepository = languageRepository;
-    this.levelMapper = levelMapper;
-  }
 
   @Override
   @Transactional(readOnly = true)

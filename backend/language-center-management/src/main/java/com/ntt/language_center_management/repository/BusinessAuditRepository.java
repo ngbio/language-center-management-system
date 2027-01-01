@@ -1,36 +1,26 @@
-package com.ntt.language_center_management.access;
+package com.ntt.language_center_management.repository;
 
-import com.ntt.language_center_management.entity.User;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Repository;
 
-@Service
-public class AuditTrail {
+@Repository
+@RequiredArgsConstructor
+public class BusinessAuditRepository {
   private final JdbcTemplate db;
 
-  public AuditTrail(JdbcTemplate db) {
-    this.db = db;
-  }
-
-  public void record(User actor, Integer target, Long request, String action, String result, String detail) {
+  public void insert(int actorId, String actorName, Integer target, Long request, String action, String result, String detail) {
     db.update("""
         INSERT INTO business_audit
         (actor_id, actor_name, target_user_id, request_id, action_code, result_code, detail, happened_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, actor.getId(), actor.getFullName(), target, request, action, result, detail, Timestamp.from(Instant.now()));
-  }
-
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
-  public void denied(User actor, Integer target, Long request, String action) {
-    record(actor, target, request, action, "DENIED", null);
+        """, actorId, actorName, target, request, action, result, detail, Timestamp.from(Instant.now()));
   }
 
   public List<Map<String, Object>> list(Integer actor, Integer target, Long request, String action,

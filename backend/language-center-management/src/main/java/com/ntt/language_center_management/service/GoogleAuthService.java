@@ -24,12 +24,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class GoogleAuthService {
   private final Optional<FirebaseAuth> firebaseAuth;
   private final GoogleAccountRepository googleAccounts;
@@ -40,21 +42,6 @@ public class GoogleAuthService {
   private final JwtUtils jwtUtils;
   private final NotificationService notifications;
   private final ApplicationEventPublisher events;
-
-  public GoogleAuthService(Optional<FirebaseAuth> firebaseAuth,
-      GoogleAccountRepository googleAccounts, UserRepository users,
-      StudentRepository students, RoleRepository roles, PasswordEncoder passwordEncoder,
-      JwtUtils jwtUtils, NotificationService notifications, ApplicationEventPublisher events) {
-    this.firebaseAuth = firebaseAuth;
-    this.googleAccounts = googleAccounts;
-    this.users = users;
-    this.students = students;
-    this.roles = roles;
-    this.passwordEncoder = passwordEncoder;
-    this.jwtUtils = jwtUtils;
-    this.notifications = notifications;
-    this.events = events;
-  }
 
   @Transactional
   public LoginResponse login(GoogleLoginRequest request) {

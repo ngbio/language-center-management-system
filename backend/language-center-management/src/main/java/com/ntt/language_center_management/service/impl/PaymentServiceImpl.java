@@ -27,13 +27,14 @@ import java.security.Principal;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
-
   private final PaymentRepository paymentRepository;
   private final EnrollmentRepository enrollmentRepository;
   private final CurrentUserResolver currentUserResolver;
@@ -44,22 +45,6 @@ public class PaymentServiceImpl implements PaymentService {
   private final EnrollmentLifecycle lifecycle;
 
   private final PaymentEligibilityPolicy eligibilityPolicy;
-
-  public PaymentServiceImpl(PaymentRepository paymentRepository,
-      EnrollmentRepository enrollmentRepository, CurrentUserResolver currentUserResolver,
-      EnrollmentExpirationService enrollmentExpirationService, TransactionExecutor transactionExecutor,
-      ApplicationEventPublisher eventPublisher, PaymentGatewayRegistry gateways, EnrollmentLifecycle lifecycle,
-      PaymentEligibilityPolicy eligibilityPolicy) {
-    this.eligibilityPolicy = eligibilityPolicy;
-    this.paymentRepository = paymentRepository;
-    this.enrollmentRepository = enrollmentRepository;
-    this.currentUserResolver = currentUserResolver;
-    this.enrollmentExpirationService = enrollmentExpirationService;
-    this.transactionExecutor = transactionExecutor;
-    this.eventPublisher = eventPublisher;
-    this.gateways = gateways;
-    this.lifecycle = lifecycle;
-  }
 
   @Override
   public PaymentResponse createPayment(CreatePaymentRequest request, Principal principal) {
@@ -170,5 +155,4 @@ public class PaymentServiceImpl implements PaymentService {
   private long amount(Enrollment enrollment) {
     return enrollment.getAmountDue().setScale(0, RoundingMode.UNNECESSARY).longValueExact();
   }
-
 }

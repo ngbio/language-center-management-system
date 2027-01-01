@@ -2,12 +2,17 @@ package com.ntt.language_center_management.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-/** Read model. The access services own writes and revision checks through JDBC. */
+/** Read model. Writes go through the JDBC repository. */
 @Entity
 @Immutable
 @Table(name = "request_messages")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class RequestMessage {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,14 +37,4 @@ public class RequestMessage {
 
   @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMP(3)")
   private Instant createdAt;
-
-  protected RequestMessage() {}
-
-  public Long getId() { return id; }
-  public ServiceRequest getRequest() { return request; }
-  public Integer getSenderId() { return senderId; }
-  public String getSenderName() { return senderName; }
-  public String getSenderRole() { return senderRole; }
-  public String getBody() { return body; }
-  public Instant getCreatedAt() { return createdAt; }
 }

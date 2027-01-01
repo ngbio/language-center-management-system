@@ -3,9 +3,13 @@ package com.ntt.language_center_management.entity;
 import com.ntt.language_center_management.enums.SystemLogLevel;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "system_logs")
+@Getter
+@Setter
 public class SystemLog {
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
   @Column(nullable = false, length = 10) @Enumerated(EnumType.STRING) private SystemLogLevel level;
@@ -17,25 +21,4 @@ public class SystemLog {
   @Column(name = "request_path", length = 255) private String requestPath;
   @Column(name = "http_status") private Integer httpStatus;
   @Column(name = "created_at", nullable = false) private LocalDateTime createdAt;
-
-  public Long getId() { return id; }
-  public void setId(Long id) { this.id = id; }
-  public SystemLogLevel getLevel() { return level; }
-  public void setLevel(SystemLogLevel level) { this.level = level; }
-  public String getEventType() { return eventType; }
-  public void setEventType(String eventType) { this.eventType = eventType; }
-  public String getMessage() { return message; }
-  public void setMessage(String message) { this.message = message; }
-  public String getRequestId() { return requestId; }
-  public void setRequestId(String requestId) { this.requestId = requestId; }
-  public String getActorEmail() { return actorEmail; }
-  public void setActorEmail(String actorEmail) { this.actorEmail = actorEmail; }
-  public String getHttpMethod() { return httpMethod; }
-  public void setHttpMethod(String httpMethod) { this.httpMethod = httpMethod; }
-  public String getRequestPath() { return requestPath; }
-  public void setRequestPath(String requestPath) { this.requestPath = requestPath; }
-  public Integer getHttpStatus() { return httpStatus; }
-  public void setHttpStatus(Integer httpStatus) { this.httpStatus = httpStatus; }
-  public LocalDateTime getCreatedAt() { return createdAt; }
-  public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

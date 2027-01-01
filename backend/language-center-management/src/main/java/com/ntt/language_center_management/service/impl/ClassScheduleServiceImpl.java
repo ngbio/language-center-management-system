@@ -17,12 +17,14 @@ import com.ntt.language_center_management.service.ClassScheduleService;
 import java.time.LocalTime;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class ClassScheduleServiceImpl implements ClassScheduleService {
   private final ClassScheduleRepository classScheduleRepository;
   private final CourseClassRepository courseClassRepository;
@@ -33,21 +35,6 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
   private final ScheduleChangePolicy changePolicy;
 
   private final ScheduleConflictChecker conflictChecker;
-
-  public ClassScheduleServiceImpl(
-      ClassScheduleRepository classScheduleRepository,
-      CourseClassRepository courseClassRepository,
-      ClassScheduleMapper classScheduleMapper,
-      ScheduleLocationPolicy locationPolicy,
-      ScheduleChangePolicy changePolicy,
-      ScheduleConflictChecker conflictChecker) {
-    this.conflictChecker = conflictChecker;
-    this.changePolicy = changePolicy;
-    this.locationPolicy = locationPolicy;
-    this.classScheduleRepository = classScheduleRepository;
-    this.courseClassRepository = courseClassRepository;
-    this.classScheduleMapper = classScheduleMapper;
-  }
 
   @Override
   @Transactional(readOnly = true)
@@ -130,5 +117,4 @@ public class ClassScheduleServiceImpl implements ClassScheduleService {
   private Date toDate(LocalTime value) {
     return java.sql.Time.valueOf(value);
   }
-
 }

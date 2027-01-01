@@ -43,7 +43,7 @@ service_requests.id ← request_messages.request_id
 ```
 
 - `account_permissions.user_id` là khóa chính. `role_code`, `denials_csv` và `revision` dùng để tính quyền và tránh ghi đè. Tài khoản chưa có dòng cấu hình dùng quyền mặc định.
-- `AccountPermission`, `BusinessAudit`, `ServiceRequest`, `RequestMessage` ánh xạ chỉ đọc. Trong 4 bảng PQ, chỉ `RequestMessage.request` ánh xạ khóa ngoại đến phiếu. Các ID khác là giá trị vô hướng. Đối chiếu câu SQL trong `access/` khi sửa cột.
+- `AccountPermission`, `BusinessAudit`, `ServiceRequest`, `RequestMessage` ánh xạ chỉ đọc. Trong 4 bảng PQ, chỉ `RequestMessage.request` ánh xạ khóa ngoại đến phiếu. Các ID khác là giá trị vô hướng. Đối chiếu SQL trong `repository/AccountPermissionRepository`, `BusinessAuditRepository`, `ServiceRequestRepository`, `RequestMessageRepository` và `TransferNotificationRepository` khi sửa cột.
 - Chat học tập và phân công giáo viên cho khóa miễn phí lưu dưới `courseChats` trong Firebase Realtime Database. Tra `CourseChatStore` để biết cấu trúc.
 
 ## Quy tắc thay đổi schema

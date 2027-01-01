@@ -4,9 +4,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LearningRequest {
-  private LearningRequest() {}
   public record Card(@NotBlank @Size(max=500) String frontText,
       @NotBlank @Size(max=16000) String backText, @Size(max=16000) String exampleSentence,
       @NotBlank @Pattern(regexp="ACTIVE|INACTIVE") String status) {}

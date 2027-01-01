@@ -1,5 +1,6 @@
 package com.ntt.language_center_management.controller.publicapi;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,18 +31,11 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class ApiUserController {
-
     private final UserService userService;
     private final JwtUtils jwtUtils;
     private final PasswordResetService passwordResetService;
-
-    public ApiUserController(
-            UserService userService, JwtUtils jwtUtils, PasswordResetService passwordResetService) {
-        this.userService = userService;
-        this.jwtUtils = jwtUtils;
-        this.passwordResetService = passwordResetService;
-    }
 
     @PostMapping("/forgot-password")
     public ResponseEntity<ApiResponse<Void>> forgotPassword(
@@ -133,5 +127,4 @@ public class ApiUserController {
                 "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.",
                 null));
     }
-
 }

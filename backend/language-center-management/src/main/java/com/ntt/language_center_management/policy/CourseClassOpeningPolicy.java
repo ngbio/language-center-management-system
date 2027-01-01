@@ -11,17 +11,15 @@ import com.ntt.language_center_management.util.ApplicationDateTimeUtils;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class CourseClassOpeningPolicy {
   private final ClassScheduleRepository classScheduleRepository;
   private final java.time.Clock clock;
-  public CourseClassOpeningPolicy(ClassScheduleRepository classScheduleRepository, java.time.Clock clock) {
-    this.classScheduleRepository = classScheduleRepository;
-    this.clock = clock;
-  }
 
   private LocalDate toLocalDate(Date value) { return ApplicationDateTimeUtils.toLocalDate(value, clock.getZone()); }
 

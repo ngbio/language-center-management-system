@@ -8,19 +8,16 @@ import com.ntt.language_center_management.repository.LessonRepository;
 import com.ntt.language_center_management.util.ApplicationDateTimeUtils;
 import java.time.LocalDate;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class ScheduleConflictChecker {
   private final ClassScheduleRepository classScheduleRepository;
   private final LessonRepository lessonRepository;
   private final java.time.Clock clock;
-  public ScheduleConflictChecker(ClassScheduleRepository classScheduleRepository, LessonRepository lessonRepository, java.time.Clock clock) {
-    this.classScheduleRepository = classScheduleRepository;
-    this.lessonRepository = lessonRepository;
-    this.clock = clock;
-  }
 
   private LocalDate toLocalDate(Date value) { return ApplicationDateTimeUtils.toLocalDate(value, clock.getZone()); }
   private Date toDate(LocalDate value) { return java.sql.Date.valueOf(value); }

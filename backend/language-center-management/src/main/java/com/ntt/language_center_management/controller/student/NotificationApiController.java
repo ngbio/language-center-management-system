@@ -6,6 +6,7 @@ import com.ntt.language_center_management.dto.response.PageResponse;
 import com.ntt.language_center_management.dto.response.UnreadNotificationCountResponse;
 import com.ntt.language_center_management.service.NotificationService;
 import java.security.Principal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,12 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/students/me/notifications")
+@RequiredArgsConstructor
 public class NotificationApiController {
   private final NotificationService notifications;
-
-  public NotificationApiController(NotificationService notifications) {
-    this.notifications = notifications;
-  }
 
   @GetMapping
   public ApiResponse<PageResponse<NotificationResponse>> getMine(

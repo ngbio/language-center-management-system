@@ -17,30 +17,20 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.security.Principal;
 import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/chat/courses")
+@RequiredArgsConstructor
 public class CourseChatController {
   private final EnrollmentRepository enrollments;
-  private final CourseClassRepository classes;
-  private final CourseRepository courses;
-  private final TeacherRepository teachers;
-  private final UserRepository accounts;
   private final UserService users;
   private final CourseChatStore store;
-
-  public CourseChatController(EnrollmentRepository enrollments, UserService users, CourseChatStore store,
-                              CourseClassRepository classes, UserRepository accounts,
-                              CourseRepository courses, TeacherRepository teachers) {
-    this.courses = courses;
-    this.teachers = teachers;
-    this.enrollments = enrollments;
-    this.classes = classes;
-    this.accounts = accounts;
-    this.users = users;
-    this.store = store;
-  }
+  private final CourseClassRepository classes;
+  private final UserRepository accounts;
+  private final CourseRepository courses;
+  private final TeacherRepository teachers;
 
   public record Conversation(Integer enrollmentId, String roomKey, String className, String partnerName,
                              long lastActivity, int courseId, String courseName, boolean unread) {}

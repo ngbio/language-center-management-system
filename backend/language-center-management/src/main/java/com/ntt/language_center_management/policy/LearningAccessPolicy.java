@@ -6,15 +6,14 @@ import com.ntt.language_center_management.enums.PublicationStatus;
 import com.ntt.language_center_management.exception.*;
 import com.ntt.language_center_management.repository.*;
 import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class LearningAccessPolicy {
   private final EnrollmentRepository enrollments;
-  public LearningAccessPolicy(EnrollmentRepository enrollments) {
-    this.enrollments = enrollments;
-  }
 
   public boolean accessible(Course course, Student student) {
     return course.getStatus() == CatalogStatus.ACTIVE
@@ -34,5 +33,4 @@ public class LearningAccessPolicy {
     access(quiz.getContent(), student);
   }
   private ResourceNotFoundException missing() { return new ResourceNotFoundException("Không tìm thấy nội dung học tập"); }
-
 }

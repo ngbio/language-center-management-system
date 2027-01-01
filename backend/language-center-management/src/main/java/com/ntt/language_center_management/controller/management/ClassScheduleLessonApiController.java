@@ -11,6 +11,7 @@ import com.ntt.language_center_management.service.LessonService;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -26,15 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class ClassScheduleLessonApiController {
   private final ClassScheduleService classScheduleService;
   private final LessonService lessonService;
-
-  public ClassScheduleLessonApiController(
-      ClassScheduleService classScheduleService, LessonService lessonService) {
-    this.classScheduleService = classScheduleService;
-    this.lessonService = lessonService;
-  }
 
   @GetMapping("/classes/{classId}/schedules")
   public ApiResponse<List<ClassScheduleResponse>> getSchedules(

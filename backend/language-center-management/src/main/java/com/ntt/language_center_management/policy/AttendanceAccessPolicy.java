@@ -5,16 +5,15 @@ import com.ntt.language_center_management.entity.Teacher;
 import com.ntt.language_center_management.exception.ForbiddenException;
 import com.ntt.language_center_management.repository.TeacherRepository;
 import java.security.Principal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.util.StringUtils;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class AttendanceAccessPolicy {
   private final TeacherRepository teacherRepository;
-  public AttendanceAccessPolicy(TeacherRepository teacherRepository) {
-    this.teacherRepository = teacherRepository;
-  }
 
   public Teacher requireAssignedTeacher(Courseclass courseClass, Principal principal) {
     Teacher teacher =

@@ -1,10 +1,27 @@
 package com.ntt.language_center_management.access;
 
+import com.ntt.language_center_management.repository.AccountPermissionRepository;
+import com.ntt.language_center_management.repository.BusinessAuditRepository;
+import com.ntt.language_center_management.repository.RequestMessageRepository;
+import com.ntt.language_center_management.repository.ServiceRequestRepository;
+import com.ntt.language_center_management.repository.TransferNotificationRepository;
+import com.ntt.language_center_management.service.AuditService;
+import com.ntt.language_center_management.service.PermissionService;
+import com.ntt.language_center_management.service.TransferRequestService;
+import com.ntt.language_center_management.service.impl.AuditServiceImpl;
+import com.ntt.language_center_management.service.impl.PermissionServiceImpl;
+import com.ntt.language_center_management.service.impl.TransferMaintenanceScheduler;
+import com.ntt.language_center_management.service.impl.TransferRequestServiceImpl;
+
 import com.ntt.language_center_management.entity.*;
 import com.ntt.language_center_management.enums.*;
 import com.ntt.language_center_management.exception.*;
 import com.ntt.language_center_management.repository.*;
 import java.util.*;
+import com.ntt.language_center_management.policy.EnrollmentTransferPolicy;
+import com.ntt.language_center_management.validation.EnrollmentValidationPipelines;
+import com.ntt.language_center_management.service.EnrollmentService;
+import com.ntt.language_center_management.dto.request.TransferEnrollmentRequest;
 import org.junit.jupiter.api.*;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,9 +38,13 @@ class AccountAccessTest {
   final DriverManagerDataSource source = new DriverManagerDataSource(
       "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1", "sa", "");
   final JdbcTemplate db = new JdbcTemplate(source);
-  final AuditTrail audit = new AuditTrail(db);
-  final AccountAccess access = new AccountAccess(users, db, audit, Optional.empty());
-  final TransferDesk desk = new TransferDesk(db, access, audit, enrollments);
+  final AuditService audit = new AuditServiceImpl(new BusinessAuditRepository(db));
+  final PermissionService access = new PermissionServiceImpl(users, new AccountPermissionRepository(db), audit, Optional.empty());
+  final CourseClassRepository classes = mock(CourseClassRepository.class);
+  final EnrollmentService service = mock(EnrollmentService.class);
+  final TransferRequestService desk = new TransferRequestServiceImpl(new ServiceRequestRepository(db),
+        new RequestMessageRepository(db), access, audit, enrollments, classes,
+      new EnrollmentTransferPolicy(java.time.Clock.systemUTC()), mock(EnrollmentValidationPipelines.class), service);
 
   User account(int id, String code) {
     Role role = new Role();
@@ -48,9 +69,14 @@ class AccountAccessTest {
     var migration = new ResourceDatabasePopulator(new FileSystemResource("../../data/migrate_user_permissions_mysql.sql"));
     migration.execute(source);
     migration.execute(source);
+    new ResourceDatabasePopulator(new FileSystemResource("../../data/migrate_transfer_requests_mysql.sql")).execute(source);
+    db.execute("CREATE TABLE payment(enrollment_id INT,status VARCHAR(20))");
+    db.execute("CREATE TABLE refund(enrollment_id INT,status VARCHAR(20))");
+    db.execute("CREATE TABLE notification(user_id INT,title VARCHAR(200),content TEXT,notification_type VARCHAR(30),dedup_key VARCHAR(160) UNIQUE,is_read BOOLEAN,created_at TIMESTAMP)");
+    when(classes.findById(8)).thenReturn(Optional.of(new Courseclass(8)));
     db.execute("CREATE TABLE `user`(id INT PRIMARY KEY, full_name VARCHAR(150))");
-    db.execute("CREATE TABLE courseclass(id INT PRIMARY KEY, class_name VARCHAR(100))");
-    db.update("INSERT INTO courseclass VALUES(7,'N5')");
+    db.execute("CREATE TABLE courseclass(id INT PRIMARY KEY, class_name VARCHAR(100),class_code VARCHAR(30),start_date DATE)");
+    db.update("INSERT INTO courseclass VALUES(7,'N5','N5',NULL),(8,'N5B','N5B',NULL)");
     account(1, "ADMIN");
     account(2, "CONSULTANT");
     account(3, "CONSULTANT");
@@ -82,7 +108,7 @@ class AccountAccessTest {
   void hibernateReadsMigratedTablesWrittenByAccessServices() {
     access.update(2, 0, Set.of("REQUEST_VIEW", "REQUEST_CHAT", "REQUEST_EDIT"), "Thử ánh xạ");
     login(4);
-    long requestId = desk.create(9, "Đổi giờ");
+    long requestId = desk.create(9, 8, "Đổi giờ");
     login(2);
     desk.change(requestId, 0, "Nội bộ");
     long messageId = desk.send(requestId, "Xin chào");
@@ -123,7 +149,7 @@ class AccountAccessTest {
   @Test
   void defaultPermissionsAndImmediateRevocationAcrossSessions() {
     var initial = access.read(2);
-    var otherSession = new AccountAccess(users, db, audit, Optional.empty());
+    var otherSession = new PermissionServiceImpl(users, new AccountPermissionRepository(db), audit, Optional.empty());
     assertTrue(initial.permissions().containsAll(Set.of("REQUEST_CHAT","TRANSFER_DECIDE","REFUND_CREATE")));
     access.update(2, 0, Set.of("REQUEST_VIEW"), "Chỉ xem");
     assertEquals(Set.of(2), access.blockedConsultants());
@@ -154,10 +180,51 @@ class AccountAccessTest {
   }
 
   @Test
+  void pendingRefundAndRevokedDecisionPermissionKeepRequestOpen() {
+    login(4);
+    long id = desk.create(9, 8, "");
+    db.update("INSERT INTO refund VALUES(9,'PENDING')");
+    login(2);
+    assertThrows(IllegalArgumentException.class, () -> desk.decide(id, 0, "APPROVE", null));
+    db.update("UPDATE refund SET status='FAILED'");
+    login(1);
+    access.update(2, 0, Set.of("REQUEST_VIEW"), "Chỉ xem");
+    login(2);
+    assertThrows(ForbiddenException.class, () -> desk.decide(id, 0, "APPROVE", null));
+    assertEquals("PENDING", desk.list(id, null).getFirst().get("status"));
+    verifyNoInteractions(service);
+  }
+
+  @Test
+  void decisionUsesRequestedClassOnceAndRecordsActor() {
+    login(4);
+    long id = desk.create(9, 8, "");
+    assertThrows(ForbiddenException.class, () -> desk.decide(id, 0, "APPROVE", null));
+    login(2);
+    desk.decide(id, 0, "APPROVE", null);
+    verify(service).transfer(9, new TransferEnrollmentRequest(8));
+    assertThrows(DuplicateResourceException.class, () -> desk.decide(id, 0, "APPROVE", null));
+    assertEquals(2, db.queryForObject("SELECT decided_by FROM service_requests", Integer.class));
+    assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notification", Integer.class));
+    var delivery = new TransferMaintenanceScheduler(new ServiceRequestRepository(db),
+        new TransferNotificationRepository(db), desk, java.time.Clock.systemUTC());
+    delivery.deliverNotifications();
+    delivery.deliverNotifications();
+    assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM notification", Integer.class));
+    login(4);
+    long next = desk.create(9, 8, "");
+    login(1);
+    assertThrows(IllegalArgumentException.class, () -> desk.decide(next, 0, "REJECT", ""));
+    desk.decide(next, 0, "REJECT", "Hết chỗ");
+    assertEquals("REJECTED", desk.list(next, null).get(0).get("status"));
+    verifyNoMoreInteractions(service);
+  }
+
+  @Test
   void ownerOnlyMessagesNotesAndWithdrawal() {
     login(4);
-    long id = desk.create(9, "Đổi giờ");
-    assertEquals(id, desk.create(9, "Đổi giờ"));
+    long id = desk.create(9, 8, "Đổi giờ");
+    assertEquals(id, desk.create(9, 8, "Đổi giờ"));
     login(2);
     desk.change(id, 0, "Nội bộ");
     assertThrows(DuplicateResourceException.class, () -> desk.change(id, 0, "Bản cũ"));
@@ -174,13 +241,13 @@ class AccountAccessTest {
     assertFalse(audit.list(3, 4, id, "SEND_MESSAGE", "OK", null, null, null).toString().contains("Nội dung riêng"));
     desk.change(id, 1, null);
     assertThrows(DuplicateResourceException.class, () -> desk.send(id, "Đã đóng"));
-    assertNotEquals(id, desk.create(9, ""));
+    assertNotEquals(id, desk.create(9, 8, ""));
   }
 
   @Test
   void chatPermissionCanBeRevokedWhileOpen() {
     login(4);
-    long id = desk.create(9, "");
+    long id = desk.create(9, 8, "");
     login(1);
     access.update(2, 0, Set.of("REQUEST_VIEW", "REQUEST_CHAT"), "Chat");
     login(2);

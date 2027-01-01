@@ -23,6 +23,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.Date;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -30,8 +33,10 @@ import java.util.Date;
  */
 @Entity
 @Table(name = "attendance")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Attendance implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -61,9 +66,6 @@ public class Attendance implements Serializable {
     @ManyToOne(optional = false)
     private Lesson lessonId;
 
-    public Attendance() {
-    }
-
     public Attendance(Integer id) {
         this.id = id;
     }
@@ -72,62 +74,6 @@ public class Attendance implements Serializable {
         this.id = id;
         setStatus(status);
         this.attendanceTime = attendanceTime;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public AttendanceStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(AttendanceStatus status) {
-        this.status = status;
-    }
-
-    public String getNote() {
-        return note;
-    }
-
-    public void setNote(String note) {
-        this.note = note;
-    }
-
-    public Date getAttendanceTime() {
-        return attendanceTime;
-    }
-
-    public void setAttendanceTime(Date attendanceTime) {
-        this.attendanceTime = attendanceTime;
-    }
-
-    public Date getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Date updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public Enrollment getEnrollmentId() {
-        return enrollmentId;
-    }
-
-    public void setEnrollmentId(Enrollment enrollmentId) {
-        this.enrollmentId = enrollmentId;
-    }
-
-    public Lesson getLessonId() {
-        return lessonId;
-    }
-
-    public void setLessonId(Lesson lessonId) {
-        this.lessonId = lessonId;
     }
 
     @Override

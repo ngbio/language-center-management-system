@@ -21,6 +21,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -28,8 +31,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "language")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Language implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -57,9 +62,6 @@ public class Language implements Serializable {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "languageId")
     private List<Level> levelList;
 
-    public Language() {
-    }
-
     public Language(Integer id) {
         this.id = id;
     }
@@ -69,54 +71,6 @@ public class Language implements Serializable {
         this.languageCode = languageCode;
         this.languageName = languageName;
         setStatus(status);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getLanguageCode() {
-        return languageCode;
-    }
-
-    public void setLanguageCode(String languageCode) {
-        this.languageCode = languageCode;
-    }
-
-    public String getLanguageName() {
-        return languageName;
-    }
-
-    public void setLanguageName(String languageName) {
-        this.languageName = languageName;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public CatalogStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(CatalogStatus status) {
-        this.status = status;
-    }
-
-    public List<Level> getLevelList() {
-        return levelList;
-    }
-
-    public void setLevelList(List<Level> levelList) {
-        this.levelList = levelList;
     }
 
     @Override

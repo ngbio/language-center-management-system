@@ -24,6 +24,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.Date;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -31,8 +35,10 @@ import java.util.Date;
  */
 @Entity
 @Table(name = "notification")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Notification implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -55,6 +61,8 @@ public class Notification implements Serializable {
     @Column(name = "notification_type")
     @Enumerated(EnumType.STRING)
     private NotificationType notificationType;
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     @Basic(optional = false)
     @NotNull
     @Column(name = "is_read")
@@ -74,9 +82,6 @@ public class Notification implements Serializable {
     @ManyToOne(optional = false)
     private User userId;
 
-    public Notification() {
-    }
-
     public Notification(Integer id) {
         this.id = id;
     }
@@ -91,76 +96,12 @@ public class Notification implements Serializable {
         this.createdAt = createdAt;
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public NotificationType getNotificationType() {
-        return notificationType;
-    }
-
-    public void setNotificationType(NotificationType notificationType) {
-        this.notificationType = notificationType;
-    }
-
     public boolean getIsRead() {
         return isRead;
     }
 
     public void setIsRead(boolean isRead) {
         this.isRead = isRead;
-    }
-
-    public Date getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Date createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Date getReadAt() {
-        return readAt;
-    }
-
-    public void setReadAt(Date readAt) {
-        this.readAt = readAt;
-    }
-
-    public String getDedupKey() {
-        return dedupKey;
-    }
-
-    public void setDedupKey(String dedupKey) {
-        this.dedupKey = dedupKey;
-    }
-
-    public User getUserId() {
-        return userId;
-    }
-
-    public void setUserId(User userId) {
-        this.userId = userId;
     }
 
     @Override

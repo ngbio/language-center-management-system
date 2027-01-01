@@ -2,12 +2,17 @@ package com.ntt.language_center_management.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-/** Read model. The access services own writes and revision checks through JDBC. */
+/** Read model. Writes go through the JDBC repository. */
 @Entity
 @Immutable
 @Table(name = "account_permissions")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class AccountPermission {
   @Id
   @Column(name = "user_id", nullable = false)
@@ -27,13 +32,4 @@ public class AccountPermission {
 
   @Column(name = "changed_at", nullable = false, columnDefinition = "TIMESTAMP(3)")
   private Instant changedAt;
-
-  protected AccountPermission() {}
-
-  public Integer getUserId() { return userId; }
-  public String getRoleCode() { return roleCode; }
-  public String getDenialsCsv() { return denialsCsv; }
-  public Long getRevision() { return revision; }
-  public Integer getChangedBy() { return changedBy; }
-  public Instant getChangedAt() { return changedAt; }
 }

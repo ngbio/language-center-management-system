@@ -1,21 +1,18 @@
 package com.ntt.language_center_management.service.impl;
 
 import com.ntt.language_center_management.event.PaymentSucceededEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /** In-app delivery remains enabled when email is disabled. */
 @Component
+@RequiredArgsConstructor
+@Slf4j
 public class PaymentNotificationEventListener {
-  private static final Logger log = LoggerFactory.getLogger(PaymentNotificationEventListener.class);
   private final PaymentNotificationWriter writer;
-
-  public PaymentNotificationEventListener(PaymentNotificationWriter writer) {
-    this.writer = writer;
-  }
 
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
   public void paymentSucceeded(PaymentSucceededEvent event) {

@@ -5,6 +5,7 @@ import com.ntt.language_center_management.dto.request.LanguageRequest;
 import com.ntt.language_center_management.dto.response.ApiResponse;
 import com.ntt.language_center_management.service.LanguageService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,12 +21,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/admin/languages")
+@RequiredArgsConstructor
 public class AdminLanguageApiController {
   private final LanguageService languageService;
-
-  public AdminLanguageApiController(LanguageService languageService) {
-    this.languageService = languageService;
-  }
 
   @GetMapping
   public ApiResponse<?> list(@RequestParam(required = false) String status) {

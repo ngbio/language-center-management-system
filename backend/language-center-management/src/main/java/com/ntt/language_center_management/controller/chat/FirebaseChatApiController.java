@@ -4,18 +4,16 @@ import com.ntt.language_center_management.dto.response.ApiResponse;
 import com.ntt.language_center_management.dto.response.FirebaseChatTokenResponse;
 import com.ntt.language_center_management.service.FirebaseChatService;
 import java.security.Principal;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/chat")
+@RequiredArgsConstructor
 public class FirebaseChatApiController {
   private final FirebaseChatService firebaseChatService;
-
-  public FirebaseChatApiController(FirebaseChatService firebaseChatService) {
-    this.firebaseChatService = firebaseChatService;
-  }
 
   @PostMapping("/firebase-token")
   public ApiResponse<FirebaseChatTokenResponse> createFirebaseToken(Principal principal) {

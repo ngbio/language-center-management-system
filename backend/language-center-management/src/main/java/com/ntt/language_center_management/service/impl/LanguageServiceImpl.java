@@ -12,25 +12,18 @@ import com.ntt.language_center_management.repository.LanguageRepository;
 import com.ntt.language_center_management.repository.LevelRepository;
 import com.ntt.language_center_management.service.LanguageService;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class LanguageServiceImpl implements LanguageService {
   private final LanguageRepository languageRepository;
   private final LevelRepository levelRepository;
   private final LanguageMapper languageMapper;
-
-  public LanguageServiceImpl(
-      LanguageRepository languageRepository,
-      LevelRepository levelRepository,
-      LanguageMapper languageMapper) {
-    this.languageRepository = languageRepository;
-    this.levelRepository = levelRepository;
-    this.languageMapper = languageMapper;
-  }
 
   @Override
   @Transactional(readOnly = true)

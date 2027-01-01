@@ -6,11 +6,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Date;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ApplicationDateTimeUtils {
-
-  private ApplicationDateTimeUtils() {}
-
   public static LocalDate toLocalDate(Date value, ZoneId zoneId) {
     if (value == null) return null;
     if (value instanceof java.sql.Date sqlDate) return sqlDate.toLocalDate();

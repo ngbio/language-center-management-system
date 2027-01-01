@@ -1,16 +1,15 @@
 package com.ntt.language_center_management.policy;
 
 import com.ntt.language_center_management.entity.User;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class PasswordChangePolicy {
   private final PasswordEncoder passwordEncoder;
-  public PasswordChangePolicy(PasswordEncoder passwordEncoder) {
-    this.passwordEncoder = passwordEncoder;
-  }
 
   public void validateCurrent(String currentPassword, User user) {
     if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
@@ -27,5 +26,4 @@ public class PasswordChangePolicy {
       throw new IllegalArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại");
     }
   }
-
 }

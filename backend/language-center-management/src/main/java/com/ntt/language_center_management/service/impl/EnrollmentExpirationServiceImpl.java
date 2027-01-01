@@ -8,6 +8,7 @@ import com.ntt.language_center_management.repository.EnrollmentRepository;
 import com.ntt.language_center_management.service.EnrollmentExpirationService;
 import com.ntt.language_center_management.service.EnrollmentLifecycle;
 import java.util.Date;
+import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -15,19 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 import static com.ntt.language_center_management.policy.EnrollmentPolicy.CAPACITY_RESERVED_STATUSES;
 
 @Service
+@RequiredArgsConstructor
 public class EnrollmentExpirationServiceImpl implements EnrollmentExpirationService {
   private final EnrollmentRepository enrollmentRepository;
   private final CourseClassRepository courseClassRepository;
   private final EnrollmentLifecycle lifecycle;
   private final java.time.Clock clock;
-
-  public EnrollmentExpirationServiceImpl(EnrollmentRepository enrollmentRepository,
-      CourseClassRepository courseClassRepository, EnrollmentLifecycle lifecycle, java.time.Clock clock) {
-    this.enrollmentRepository = enrollmentRepository;
-    this.courseClassRepository = courseClassRepository;
-    this.lifecycle = lifecycle;
-    this.clock = clock;
-  }
 
   @Override
   @Transactional(propagation = Propagation.REQUIRES_NEW)

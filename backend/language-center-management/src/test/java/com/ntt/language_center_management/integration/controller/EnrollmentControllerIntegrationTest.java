@@ -115,15 +115,9 @@ class EnrollmentControllerIntegrationTest {
   }
 
   @Test @WithMockUser(roles = "ADMIN")
-  void transferValidatesCourseCapacityConflictAndLockingServiceBoundary() throws Exception {
-    when(enrollmentService.transfer(eq(1), any(TransferEnrollmentRequest.class)))
-        .thenThrow(new IllegalArgumentException("Khác khóa học hoặc hết chỗ"));
+  void adminCannotBypassRequestApproval() throws Exception {
     mockMvc.perform(post("/api/staff/enrollments/1/transfer").contentType(MediaType.APPLICATION_JSON)
-        .content("{\"targetCourseClassId\":2}")).andExpect(status().isBadRequest());
-    when(enrollmentService.transfer(eq(2), any(TransferEnrollmentRequest.class)))
-        .thenThrow(new IllegalArgumentException("Trùng lịch"));
-    mockMvc.perform(post("/api/staff/enrollments/2/transfer").contentType(MediaType.APPLICATION_JSON)
-        .content("{\"targetCourseClassId\":3}")).andExpect(status().isBadRequest());
+        .content("{\"targetCourseClassId\":2}")).andExpect(status().isForbidden());
   }
 
   @Test

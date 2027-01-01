@@ -14,7 +14,7 @@
 ## Luồng request
 
 ```text
-HTTP → Security/JWT filter → Controller → Service → Repository/JdbcTemplate → MySQL hoặc TiDB
+HTTP → Security/JWT filter → Controller → Service → Repository (JPA hoặc JDBC) → MySQL hoặc TiDB
                                   ↓          ↓
                                  DTO       Mapper/Event/Integration
 ```
@@ -22,9 +22,16 @@ HTTP → Security/JWT filter → Controller → Service → Repository/JdbcTempl
 - Theo cấu trúc package đang sửa. Inject phụ thuộc qua constructor, khai báo trường `private final`, dùng `@Valid` cho đầu vào và trả `ApiResponse<T>` cho JSON thông thường. Giữ hợp đồng riêng của callback và file tải xuống.
 - Khi thêm quy tắc, tìm lớp trong `policy/` và `validation/` trước. Ví dụ `AccountUniquenessValidator.validate` nhận email và username đã chuẩn hóa. Luồng đăng ký dùng `EnrollmentFactory`, các bước validation và `EnrollmentLifecycle`.
 - Business rule, ownership và transaction đặt trong service.
-- Repository dùng Spring Data JPA; projection nằm ở `repository/projection`.
+- Repository dùng Spring Data JPA hoặc JDBC tham số hóa. Projection nằm ở `repository/projection`.
 - Request/response model tách trong `dto/request` và `dto/response`.
 - Exception API xử lý tập trung tại `exception/GlobalExceptionHandler.java`.
+
+## Lombok
+
+- Dùng `@RequiredArgsConstructor` cho constructor chỉ gán dependency vào các trường `private final`. Thứ tự tham số theo thứ tự khai báo trường. Giữ constructor tường minh nếu có `@Value`, chuyển đổi dữ liệu, kiểm tra đầu vào hoặc gọi constructor lớp cha.
+- Dùng `@Getter`, `@Setter` cho accessor đơn giản của DTO và entity. Giữ nguyên tên thuộc tính boolean hiện có và phạm vi truy cập bằng `AccessLevel` khi cần. Record đã có accessor. Entity PQ chỉ đọc không có setter.
+- Dùng `@NoArgsConstructor` với phạm vi phù hợp cho entity JPA và lớp tiện ích. Giữ logic `equals`, `hashCode`, `toString` của entity để tránh duyệt quan hệ hoặc ghi dữ liệu nhạy cảm vào log.
+- Dùng `@Slf4j` và biến `log` cho logger SLF4J của lớp.
 
 ## Controller theo quyền
 
@@ -34,7 +41,7 @@ HTTP → Security/JWT filter → Controller → Service → Repository/JdbcTempl
 - `controller/admin`: catalog, user, dashboard, log hệ thống.
 - `controller/management`: nghiệp vụ Admin/Consultant và lịch học.
 - `controller/chat`, `controller/media` xử lý token tư vấn, chat học tập và upload ảnh.
-- `controller/access` có `PermissionsController` và `TransferDeskController`. Các controller này dùng record nội bộ cho request nhỏ và gọi thẳng các service trong `access/`.
+- `controller/access` có `PermissionsController` và `TransferDeskController`. Các controller này dùng record nội bộ cho request nhỏ và gọi các interface `PermissionService`, `AuditService` và `TransferRequestService`.
 
 Quyền URL cuối cùng nằm trong `config/SecurityConfig.java`. Service vẫn phải kiểm tra ownership của dữ liệu.
 
@@ -49,10 +56,10 @@ Quyền URL cuối cùng nằm trong `config/SecurityConfig.java`. Service vẫn
 - Hỗ trợ: `NotificationService`, `FirebaseChatService`, `ImageUploadService`, `DashboardService`, `SystemLogService`.
 - Scheduler: `EnrollmentExpirationServiceImpl`, `LessonCompletionScheduler`, `LessonReminderScheduler`.
 
-Đa số domain tách interface ở `service/` và implementation ở `service/impl/`. Giữ cách tổ chức của module khi mở rộng. `GoogleAuthService` và các service trong `access/` là lớp cụ thể.
+Đa số domain tách interface ở `service/` và implementation ở `service/impl/`. Giữ cách tổ chức của module khi mở rộng. `GoogleAuthService` là lớp cụ thể.
 
-- `access/AccountAccess` đọc quyền theo tài khoản. `LegacyPermissions` là MVC interceptor kiểm tra API cũ. `AuditTrail` ghi người thực hiện, đối tượng, phiếu và kết quả vào `business_audit`. Ghi từ chối qua `denied` dùng `REQUIRES_NEW`.
-- `access/TransferDesk` phối hợp khóa đăng ký qua repository và SQL tham số hóa qua `JdbcTemplate`. Giữ kiểm tra chủ phiếu, trạng thái và phiên bản trong transaction. Bốn entity PQ là mô hình đọc `@Immutable`.
+- `PermissionServiceImpl` đọc quyền theo tài khoản qua `AccountPermissionRepository`. `access/PermissionCatalog` định nghĩa quyền mặc định. `LegacyPermissions` là MVC interceptor kiểm tra API cũ. `AuditServiceImpl` dùng `BusinessAuditRepository` để ghi người thực hiện, đối tượng, phiếu và kết quả vào `business_audit`. Ghi từ chối qua `denied` dùng `REQUIRES_NEW`.
+- `TransferRequestServiceImpl` quản lý phiếu qua `ServiceRequestRepository` và `RequestMessageRepository`. `TransferMaintenanceScheduler` trong `service/impl` dùng `TransferNotificationRepository` để gửi lại thông báo sau commit. Đặt SQL và `JdbcTemplate` của PQ và chuyển lớp trong `repository/`. Giữ kiểm tra chủ phiếu, trạng thái và phiên bản trong transaction. Bốn entity PQ là mô hình đọc `@Immutable`.
 - `learning/` chứa chiến lược chấm bài và tính lịch ôn. `invoice/` chứa `InvoiceExportService` và renderer HTML/PDF.
 
 ## Tích hợp ngoài

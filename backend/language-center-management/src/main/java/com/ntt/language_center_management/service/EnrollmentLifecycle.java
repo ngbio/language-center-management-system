@@ -8,14 +8,14 @@ import com.ntt.language_center_management.enums.EnrollmentStatus;
 import java.time.Clock;
 import java.util.Date;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Mutates enrollment state only. Callers own authorization, locking and persistence. */
 @Component
+@RequiredArgsConstructor
 public class EnrollmentLifecycle {
   private final Clock clock;
-
-  public EnrollmentLifecycle(Clock clock) { this.clock = clock; }
 
   public void validateTransition(Enrollment enrollment, EnrollmentStatus requested) {
     if (enrollment.getEnrollmentStatus() == requested) return;

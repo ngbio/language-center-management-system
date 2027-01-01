@@ -10,15 +10,14 @@ import com.ntt.language_center_management.enums.RefundStatus;
 import com.ntt.language_center_management.repository.RefundRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /** Read-only business rules; callers retain transaction and persistence ownership. */
 @Component
+@RequiredArgsConstructor
 public class RefundEligibilityPolicy {
   private final RefundRepository refundRepository;
-  public RefundEligibilityPolicy(RefundRepository refundRepository) {
-    this.refundRepository = refundRepository;
-  }
 
   public void validateIdempotency(Refund previous, Integer enrollmentId, RefundRequest request) {
       if (!previous.getEnrollment().getId().equals(enrollmentId)
@@ -40,5 +39,4 @@ public class RefundEligibilityPolicy {
     }
 
   }
-
 }

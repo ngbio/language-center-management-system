@@ -21,6 +21,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -28,8 +31,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "course_section")
+@NoArgsConstructor
+@Getter
+@Setter
 public class CourseSection implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,9 +61,6 @@ public class CourseSection implements Serializable {
     @ManyToOne(optional = false)
     private Course courseId;
 
-    public CourseSection() {
-    }
-
     public CourseSection(Integer id) {
         this.id = id;
     }
@@ -67,54 +69,6 @@ public class CourseSection implements Serializable {
         this.id = id;
         this.title = title;
         this.displayOrder = displayOrder;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public int getDisplayOrder() {
-        return displayOrder;
-    }
-
-    public void setDisplayOrder(int displayOrder) {
-        this.displayOrder = displayOrder;
-    }
-
-    public List<CourseContent> getCourseContentList() {
-        return courseContentList;
-    }
-
-    public void setCourseContentList(List<CourseContent> courseContentList) {
-        this.courseContentList = courseContentList;
-    }
-
-    public Course getCourseId() {
-        return courseId;
-    }
-
-    public void setCourseId(Course courseId) {
-        this.courseId = courseId;
     }
 
     @Override

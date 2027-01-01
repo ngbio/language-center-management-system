@@ -20,6 +20,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -27,8 +30,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "room")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Room implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -60,9 +65,6 @@ public class Room implements Serializable {
     @OneToMany(mappedBy = "roomId")
     private List<Classschedule> classscheduleList;
 
-    public Room() {
-    }
-
     public Room(Integer id) {
         this.id = id;
     }
@@ -73,62 +75,6 @@ public class Room implements Serializable {
         this.roomName = roomName;
         this.capacity = capacity;
         setStatus(status);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getRoomCode() {
-        return roomCode;
-    }
-
-    public void setRoomCode(String roomCode) {
-        this.roomCode = roomCode;
-    }
-
-    public String getRoomName() {
-        return roomName;
-    }
-
-    public void setRoomName(String roomName) {
-        this.roomName = roomName;
-    }
-
-    public int getCapacity() {
-        return capacity;
-    }
-
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
-
-    public String getLocation() {
-        return location;
-    }
-
-    public void setLocation(String location) {
-        this.location = location;
-    }
-
-    public RoomStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(RoomStatus status) {
-        this.status = status;
-    }
-
-    public List<Classschedule> getClassscheduleList() {
-        return classscheduleList;
-    }
-
-    public void setClassscheduleList(List<Classschedule> classscheduleList) {
-        this.classscheduleList = classscheduleList;
     }
 
     @Override

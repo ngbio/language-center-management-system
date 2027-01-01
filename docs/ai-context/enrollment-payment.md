@@ -8,7 +8,7 @@
 - Payment: `PaymentService` / `PaymentServiceImpl`, `PaymentRepository`, `Payment`.
 - Billing/refund: `BillingService` / `BillingServiceImpl`, `RefundRepository`, `Refund`.
 - Invoice dùng `invoice/InvoiceExportService`, `HtmlInvoiceRenderer`, `PdfInvoiceRenderer` và các service xuất hóa đơn.
-- Tạo và cập nhật đăng ký qua `EnrollmentFactory`, `EnrollmentLifecycle`, `policy/` và `validation/`. Phiếu chuyển lớp dùng `TransferDeskController` và `access/TransferDesk`.
+- Tạo và cập nhật đăng ký qua `EnrollmentFactory`, `EnrollmentLifecycle`, `policy/` và `validation/`. Phiếu chuyển lớp dùng `TransferDeskController` và `service/impl/TransferRequestServiceImpl`.
 - Security routes: `config/SecurityConfig.java`.
 - Frontend endpoints: nhóm enrollment/payment/refund trong `frontend/src/configs/Apis.js`.
 
@@ -58,10 +58,10 @@ Các enum nằm trong package `enums`: `EnrollmentStatus`, `EnrollmentPaymentSta
 - Frontend và Consultant không được tự đánh dấu `PAID`.
 - Chỉ callback hợp lệ từ server mới xác nhận payment.
 - Quyền nội dung trả phí yêu cầu enrollment `CONFIRMED + PAID`.
-- Chuyển trực tiếp qua `POST /api/staff/enrollments/{id}/transfer` dùng `ENROLLMENT_TRANSFER`. `EnrollmentTransferPolicy` yêu cầu `CONFIRMED + PENDING` và cùng khóa học. Service khóa hai lớp theo thứ tự, kiểm tra lớp đích và đặt `amountDue` theo học phí lớp đích.
-- Học viên gửi lý do qua `POST /api/students/me/enrollments/{eid}/transfer-requests`. Không nhận lớp đích. `TransferDesk.create` khóa đăng ký, kiểm tra chủ sở hữu, `CONFIRMED`, lớp nguồn `OPEN` hoặc `FULL` chưa khai giảng và hạn trả tiền nếu còn `PENDING`. Gửi lặp khi phiếu còn mở trả lại ID hiện có.
+- Chuyển lớp qua phiếu cho đăng ký CONFIRMED + PAID. Cả hai lớp phải chưa khai giảng. Không chuyển trực tiếp qua API staff cũ.
+- Học viên lấy lớp hợp lệ qua GET /api/students/me/enrollments/{eid}/transfer-options và gửi targetCourseClassId kèm lý do tùy chọn qua POST /api/students/me/enrollments/{eid}/transfer-requests. Mỗi đăng ký chỉ có một phiếu mở.
 - Tra cứu qua `/api/students/me/requests` hoặc `/api/staff/requests`. Học viên rút bằng `POST /{id}/withdraw`, nhân viên sửa ghi chú nội bộ bằng `PATCH /{id}/note`, cả hai gửi `version`. Chat qua `GET|POST /{id}/messages`, dùng một trong hai mốc `before` hoặc `after` khi đọc.
-- Gửi phiếu chỉ tạo trạng thái `PENDING`, rút chuyển sang `CANCELLED`. Duyệt, xếp lớp sau duyệt, kiểm tra cả hai lớp chưa khai giảng và thu thêm hoặc hoàn chênh lệch thuộc M1 chưa triển khai. Các mã `TRANSFER_DECIDE`, `TRANSFER_ASSIGN`, `TRANSFER_REFUND` mới có trong danh mục quyền.
+- TRANSFER_DECIDE cho phép POST /api/staff/requests/{id}/decision. APPROVE gọi EnrollmentService.transfer, giữ nguyên amountDue và đóng phiếu COMPLETED. REJECT cần lý do, đóng phiếu REJECTED. Cả hai ghi nhật ký trong giao dịch. TransferMaintenanceScheduler kiểm tra phiếu hết hiệu lực và gửi thông báo sau khi quyết định đã commit, thử lại theo dedup_key. CSDL cũ cần chạy data/migrate_transfer_requests_mysql.sql một lần sau migration phân quyền.
 - Cancel/refund/payment phải kiểm tra owner hoặc role quản lý.
 - Email sau giao dịch được phát qua event sau khi transaction thành công.
 

@@ -3,9 +3,11 @@ package com.ntt.language_center_management.dto.response;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class LearningResponse {
-  private LearningResponse() {}
   public record Content(Integer id, String title, String summary, String contentHtml, String documentUrl) {}
   public record Section(Integer id, String title, List<Content> contents) {}
   public record Course(Integer id, String title, List<Section> sections) {}

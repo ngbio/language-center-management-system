@@ -7,6 +7,7 @@ import com.ntt.language_center_management.dto.response.PageResponse;
 import com.ntt.language_center_management.service.CourseService;
 import com.ntt.language_center_management.service.CourseCurriculumService;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,15 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/courses")
+@RequiredArgsConstructor
 public class CourseApiController {
   private final CourseService courseService;
   private final CourseCurriculumService courseCurriculumService;
-
-  public CourseApiController(
-      CourseService courseService, CourseCurriculumService courseCurriculumService) {
-    this.courseService = courseService;
-    this.courseCurriculumService = courseCurriculumService;
-  }
 
   @GetMapping
   public ApiResponse<PageResponse<CourseResponse>> search(

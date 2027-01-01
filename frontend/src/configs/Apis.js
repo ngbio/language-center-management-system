@@ -84,7 +84,6 @@ export const endpoints = {
   "staff-enrollment-details": (enrollmentId) => `/staff/enrollments/${enrollmentId}`,
   "class-enrollments": (classId) => `/classes/${classId}/enrollments`,
   "change-enrollment-status": (enrollmentId) => `/staff/enrollments/${enrollmentId}/status`,
-  "transfer-enrollment": (enrollmentId) => `/staff/enrollments/${enrollmentId}/transfer`,
   "cancel-enrollment": (enrollmentId) => `/enrollments/${enrollmentId}/cancel-request`,
   "enrollment-payments": (enrollmentId) => `/enrollments/${enrollmentId}/payments`,
   "enrollment-refunds": (enrollmentId) => `/enrollments/${enrollmentId}/refunds`,

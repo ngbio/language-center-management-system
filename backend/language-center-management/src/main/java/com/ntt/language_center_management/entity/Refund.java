@@ -16,10 +16,16 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 import java.math.BigDecimal;
 import java.util.Date;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "refund")
+@Getter
+@Setter
 public class Refund {
+  @Setter(AccessLevel.NONE)
   @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Integer id;
   @ManyToOne(optional = false) @JoinColumn(name = "enrollment_id")
@@ -47,30 +53,4 @@ public class Refund {
   private Date createdAt;
   @Column(name = "completed_at") @Temporal(TemporalType.TIMESTAMP)
   private Date completedAt;
-
-  public Integer getId() { return id; }
-  public Enrollment getEnrollment() { return enrollment; }
-  public void setEnrollment(Enrollment enrollment) { this.enrollment = enrollment; }
-  public Payment getPayment() { return payment; }
-  public void setPayment(Payment payment) { this.payment = payment; }
-  public User getProcessedBy() { return processedBy; }
-  public void setProcessedBy(User processedBy) { this.processedBy = processedBy; }
-  public String getRefundCode() { return refundCode; }
-  public void setRefundCode(String refundCode) { this.refundCode = refundCode; }
-  public String getIdempotencyKey() { return idempotencyKey; }
-  public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
-  public BigDecimal getAmount() { return amount; }
-  public void setAmount(BigDecimal amount) { this.amount = amount; }
-  public RefundStatus getStatus() { return status; }
-  public void setStatus(RefundStatus status) { this.status = status; }
-  public String getGatewayRefundId() { return gatewayRefundId; }
-  public void setGatewayRefundId(String gatewayRefundId) { this.gatewayRefundId = gatewayRefundId; }
-  public String getErrorMessage() { return errorMessage; }
-  public void setErrorMessage(String errorMessage) { this.errorMessage = errorMessage; }
-  public String getReason() { return reason; }
-  public void setReason(String reason) { this.reason = reason; }
-  public Date getCreatedAt() { return createdAt; }
-  public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
-  public Date getCompletedAt() { return completedAt; }
-  public void setCompletedAt(Date completedAt) { this.completedAt = completedAt; }
 }

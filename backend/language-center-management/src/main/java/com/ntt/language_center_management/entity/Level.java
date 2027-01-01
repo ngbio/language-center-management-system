@@ -23,6 +23,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
@@ -30,8 +33,10 @@ import java.util.List;
  */
 @Entity
 @Table(name = "level")
+@NoArgsConstructor
+@Getter
+@Setter
 public class Level implements Serializable {
-
     private static final long serialVersionUID = 1L;
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -66,9 +71,6 @@ public class Level implements Serializable {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "levelId")
     private List<Course> courseList;
 
-    public Level() {
-    }
-
     public Level(Integer id) {
         this.id = id;
     }
@@ -79,70 +81,6 @@ public class Level implements Serializable {
         this.levelName = levelName;
         this.displayOrder = displayOrder;
         setStatus(status);
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getLevelCode() {
-        return levelCode;
-    }
-
-    public void setLevelCode(String levelCode) {
-        this.levelCode = levelCode;
-    }
-
-    public String getLevelName() {
-        return levelName;
-    }
-
-    public void setLevelName(String levelName) {
-        this.levelName = levelName;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public int getDisplayOrder() {
-        return displayOrder;
-    }
-
-    public void setDisplayOrder(int displayOrder) {
-        this.displayOrder = displayOrder;
-    }
-
-    public CatalogStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(CatalogStatus status) {
-        this.status = status;
-    }
-
-    public Language getLanguageId() {
-        return languageId;
-    }
-
-    public void setLanguageId(Language languageId) {
-        this.languageId = languageId;
-    }
-
-    public List<Course> getCourseList() {
-        return courseList;
-    }
-
-    public void setCourseList(List<Course> courseList) {
-        this.courseList = courseList;
     }
 
     @Override

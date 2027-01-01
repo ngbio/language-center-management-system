@@ -35,6 +35,8 @@ public interface CourseClassRepository
   List<com.ntt.language_center_management.repository.projection.ChatTeacher> freeChatTeachers(
       @Param("courseId") Integer courseId, @Param("teacherId") Integer teacherId);
 
+  List<Courseclass> findByCourseId_IdAndStatusOrderByStartDateAsc(Integer courseId, ClassStatus status);
+
   boolean existsByClassCodeIgnoreCaseAndIdNot(String classCode, Integer id);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)

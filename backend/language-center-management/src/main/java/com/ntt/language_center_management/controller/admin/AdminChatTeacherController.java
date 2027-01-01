@@ -5,20 +5,16 @@ import com.ntt.language_center_management.repository.CourseRepository;
 import com.ntt.language_center_management.repository.TeacherRepository;
 import com.ntt.language_center_management.service.impl.CourseChatStore;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/courses/{courseId}/chat-teacher")
+@RequiredArgsConstructor
 public class AdminChatTeacherController {
   private final CourseRepository courses;
   private final TeacherRepository teachers;
   private final CourseChatStore store;
-
-  public AdminChatTeacherController(CourseRepository courses, TeacherRepository teachers, CourseChatStore store) {
-    this.courses = courses;
-    this.teachers = teachers;
-    this.store = store;
-  }
 
   public record Assignment(Integer teacherId) {}
 

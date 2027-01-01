@@ -7,7 +7,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class CourseClassRequest {
   private Integer id;
 
@@ -33,76 +37,4 @@ public class CourseClassRequest {
   @NotNull private Integer courseId;
 
   private Integer teacherId;
-
-  public Integer getId() {
-    return id;
-  }
-
-  public void setId(Integer id) {
-    this.id = id;
-  }
-
-  public String getClassCode() {
-    return classCode;
-  }
-
-  public void setClassCode(String classCode) {
-    this.classCode = classCode;
-  }
-
-  public String getClassName() {
-    return className;
-  }
-
-  public void setClassName(String className) {
-    this.className = className;
-  }
-
-  public Date getStartDate() {
-    return startDate;
-  }
-
-  public void setStartDate(Date startDate) {
-    this.startDate = startDate;
-  }
-
-  public Date getEndDate() {
-    return endDate;
-  }
-
-  public void setEndDate(Date endDate) {
-    this.endDate = endDate;
-  }
-
-  public int getMaxStudents() {
-    return maxStudents;
-  }
-
-  public void setMaxStudents(int maxStudents) {
-    this.maxStudents = maxStudents;
-  }
-
-  public BigDecimal getAppliedTuitionFee() {
-    return appliedTuitionFee;
-  }
-
-  public void setAppliedTuitionFee(BigDecimal appliedTuitionFee) {
-    this.appliedTuitionFee = appliedTuitionFee;
-  }
-
-  public Integer getCourseId() {
-    return courseId;
-  }
-
-  public void setCourseId(Integer courseId) {
-    this.courseId = courseId;
-  }
-
-  public Integer getTeacherId() {
-    return teacherId;
-  }
-
-  public void setTeacherId(Integer teacherId) {
-    this.teacherId = teacherId;
-  }
 }
