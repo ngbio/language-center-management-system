@@ -116,7 +116,7 @@ public class PermissionServiceImpl implements PermissionService {
     if (version == 0) {
       try {
         permissions.insert(id, previous.role(), csv, actor.getId(), now);
-      } catch (org.springframework.dao.DuplicateKeyException concurrentInsert) {
+      } catch (org.springframework.dao.DataIntegrityViolationException concurrentInsert) {
         throw conflict();
       }
     } else if (!permissions.updateIfCurrent(id, previous.role(), csv, actor.getId(), now, version)) {

@@ -40,9 +40,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Transactional
 class TransferWorkflowTest extends EnrollmentFixture {
   @org.springframework.context.annotation.Configuration
+  @org.springframework.context.annotation.Import(com.ntt.language_center_management.AccessJpaConfig.class)
   static class Config extends EnrollmentTransferQueryTest.Config {}
 
   @Autowired PlatformTransactionManager transactions;
+  @Autowired BusinessAuditRepository audits;
+  @Autowired ServiceRequestRepository requests;
+  @Autowired RequestMessageRepository messages;
+  @Autowired TransferNotificationRepository notifications;
   JdbcTemplate db;
   TransferRequestService desk;
   TransferMaintenanceScheduler maintenance;
@@ -60,12 +65,12 @@ class TransferWorkflowTest extends EnrollmentFixture {
     var access = mock(PermissionService.class);
     when(access.actor()).thenAnswer(call -> actor.get());
     var policy = new EnrollmentTransferPolicy(clock);
-    desk = new TransferRequestServiceImpl(new ServiceRequestRepository(db),
-        new RequestMessageRepository(db), access, new AuditServiceImpl(new BusinessAuditRepository(db)), enrollments, classes, policy,
+    desk = new TransferRequestServiceImpl(requests,
+        messages, access, new AuditServiceImpl(audits), enrollments, classes, policy,
         new EnrollmentValidationPipelines(new EnrollmentEligibilityPolicy(enrollments), policy),
         registrationService(clock));
-    maintenance = new TransferMaintenanceScheduler(new ServiceRequestRepository(db),
-        new TransferNotificationRepository(db), desk, clock);
+    maintenance = new TransferMaintenanceScheduler(requests,
+        notifications, desk, clock);
     owner = student.getUserId();
     actor.set(owner);
     admin = user("admin", persist(new Role(null, "ADMIN", "Admin")));
@@ -117,6 +122,7 @@ class TransferWorkflowTest extends EnrollmentFixture {
   @Test void CL02_legacyWithdrawAndRejectionNeverMoveEnrollment() {
     long old = request();
     db.update("UPDATE service_requests SET target_class_id=NULL WHERE id=?", old);
+    entityManager.clear();
     assertThatThrownBy(() -> approve(old)).hasMessageContaining("thiếu lớp đích");
     actor.set(owner);
     desk.change(old, 0, null);

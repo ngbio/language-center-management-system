@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Import;
     "spring.jpa.database-platform=com.ntt.language_center_management.config.TiDbCompatibleMySQLDialect",
     "spring.jpa.properties.jakarta.persistence.schema-generation.database.action=create"
 })
-@Import(RowLockSqlTest.SqlCapture.class)
+@Import({RowLockSqlTest.SqlCapture.class, ServiceRequestRepository.class})
 class RowLockSqlTest {
   @TestConfiguration
   static class SqlCapture {
@@ -38,6 +38,7 @@ class RowLockSqlTest {
   }
 
   @Autowired SqlCapture capture;
+  @Autowired ServiceRequestRepository requests;
   @Autowired EnrollmentRepository enrollments;
   @Autowired CourseClassRepository classes;
   @Autowired ClassScheduleRepository schedules;
@@ -48,6 +49,7 @@ class RowLockSqlTest {
 
   @Test
   void everyWriteLockKeepsForUpdateWithoutAliasTargets() {
+    checkLock(() -> requests.findById(1L, true));
     checkLock(() -> enrollments.lockById(1));
     checkLock(() -> classes.lockById(1));
     checkLock(() -> schedules.lockById(1));

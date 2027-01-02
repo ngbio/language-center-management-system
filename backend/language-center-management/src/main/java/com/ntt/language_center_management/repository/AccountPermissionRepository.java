@@ -1,41 +1,48 @@
 package com.ntt.language_center_management.repository;
 
+import com.ntt.language_center_management.entity.AccountPermission;
 import com.ntt.language_center_management.repository.projection.StoredPermissions;
-import java.sql.Timestamp;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @RequiredArgsConstructor
 public class AccountPermissionRepository {
-  private final JdbcTemplate db;
+  private final EntityManager em;
 
   public Optional<StoredPermissions> findByUserId(int userId) {
-    return db.query("SELECT role_code, denials_csv, revision FROM account_permissions WHERE user_id=?",
-        (rs, row) -> new StoredPermissions(userId, rs.getString(1), rs.getString(2), rs.getLong(3)), userId)
-        .stream().findFirst();
+    return em.createQuery("""
+        select p.userId, p.roleCode, p.denialsCsv, p.revision
+        from AccountPermission p where p.userId = :userId
+        """, StoredPermissions.class).setParameter("userId", userId).getResultList().stream().findFirst();
   }
 
   public List<StoredPermissions> findByRole(String role) {
-    return db.query("SELECT user_id, denials_csv, revision FROM account_permissions WHERE role_code=?",
-        (rs, row) -> new StoredPermissions(rs.getInt(1), role, rs.getString(2), rs.getLong(3)), role);
+    return em.createQuery("""
+        select p.userId, p.roleCode, p.denialsCsv, p.revision
+        from AccountPermission p where p.roleCode = :role
+        """, StoredPermissions.class).setParameter("role", role).getResultList();
   }
 
+  @Transactional
   public void insert(int userId, String role, String denied, int actorId, Instant now) {
-    db.update("""
-        INSERT INTO account_permissions(user_id, role_code, denials_csv, revision, changed_by, changed_at)
-        VALUES (?,?,?,1,?,?)
-        """, userId, role, denied, actorId, Timestamp.from(now));
+    em.persist(new AccountPermission(userId, role, denied, actorId, now));
+    em.flush();
   }
 
+  @Transactional
   public boolean updateIfCurrent(int userId, String role, String denied, int actorId, Instant now, long version) {
-    return db.update("""
-        UPDATE account_permissions SET role_code=?, denials_csv=?, revision=revision+1, changed_by=?, changed_at=?
-        WHERE user_id=? AND revision=?
-        """, role, denied, actorId, Timestamp.from(now), userId, version) == 1;
+    return em.createQuery("""
+        update AccountPermission p set p.roleCode = :role, p.denialsCsv = :denied,
+          p.revision = p.revision + 1, p.changedBy = :actor, p.changedAt = :now
+        where p.userId = :id and p.revision = :version
+        """).setParameter("role", role).setParameter("denied", denied)
+        .setParameter("actor", actorId).setParameter("now", now)
+        .setParameter("id", userId).setParameter("version", version).executeUpdate() == 1;
   }
 }

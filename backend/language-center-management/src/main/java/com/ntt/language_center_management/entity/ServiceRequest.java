@@ -5,11 +5,8 @@ import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Immutable;
 
-/** Read model. Writes go through the JDBC repository. */
 @Entity
-@Immutable
 @Table(name = "service_requests")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
@@ -54,4 +51,37 @@ public class ServiceRequest {
   private Instant decidedAt;
   @Column(name = "decision_reason", length = 500)
   private String decisionReason;
+
+  public ServiceRequest(int owner, int enrollment, int source, int target, String reason) {
+    studentUserId = owner;
+    enrollmentId = enrollment;
+    openEnrollmentId = enrollment;
+    sourceClassId = source;
+    targetClassId = target;
+    status = "PENDING";
+    this.reason = reason;
+    internalNote = "";
+    revision = 0L;
+    createdAt = Instant.now();
+  }
+
+  public void close(String status, Integer actorId, String reason) {
+    this.status = status;
+    decidedBy = actorId;
+    decidedAt = Instant.now();
+    decisionReason = reason;
+    openEnrollmentId = null;
+    revision++;
+  }
+
+  public void withdraw() {
+    status = "CANCELLED";
+    openEnrollmentId = null;
+    revision++;
+  }
+
+  public void updateNote(String note) {
+    internalNote = note;
+    revision++;
+  }
 }

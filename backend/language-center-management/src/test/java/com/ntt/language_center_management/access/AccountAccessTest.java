@@ -23,6 +23,14 @@ import com.ntt.language_center_management.validation.EnrollmentValidationPipelin
 import com.ntt.language_center_management.service.EnrollmentService;
 import com.ntt.language_center_management.dto.request.TransferEnrollmentRequest;
 import org.junit.jupiter.api.*;
+import com.ntt.language_center_management.AccessJpaConfig;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.orm.jpa.*;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -32,19 +40,47 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@SpringJUnitConfig(AccountAccessTest.Config.class)
 class AccountAccessTest {
+  @Configuration
+  @Import(AccessJpaConfig.class)
+  static class Config {
+    @Bean
+    DriverManagerDataSource dataSource() {
+      return new DriverManagerDataSource(
+          "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1", "sa", "");
+    }
+
+    @Bean
+    LocalContainerEntityManagerFactoryBean entityManagerFactory(DriverManagerDataSource source) {
+      var factory = new LocalContainerEntityManagerFactoryBean();
+      factory.setDataSource(source);
+      factory.setPackagesToScan("com.ntt.language_center_management.entity");
+      factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+      return factory;
+    }
+
+    @Bean
+    JpaTransactionManager transactionManager(jakarta.persistence.EntityManagerFactory factory) {
+      return new JpaTransactionManager(factory);
+    }
+  }
+
+  @Autowired BusinessAuditRepository audits;
+  @Autowired ServiceRequestRepository requests;
+  @Autowired RequestMessageRepository messages;
+  @Autowired TransferNotificationRepository notifications;
+  @Autowired AccountPermissionRepository permissions;
+
   final UserRepository users = mock(UserRepository.class);
   final EnrollmentRepository enrollments = mock(EnrollmentRepository.class);
-  final DriverManagerDataSource source = new DriverManagerDataSource(
-      "jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1", "sa", "");
-  final JdbcTemplate db = new JdbcTemplate(source);
-  final AuditService audit = new AuditServiceImpl(new BusinessAuditRepository(db));
-  final PermissionService access = new PermissionServiceImpl(users, new AccountPermissionRepository(db), audit, Optional.empty());
+  @Autowired DriverManagerDataSource source;
+  JdbcTemplate db;
+  AuditService audit;
+  PermissionService access;
+  TransferRequestService desk;
   final CourseClassRepository classes = mock(CourseClassRepository.class);
   final EnrollmentService service = mock(EnrollmentService.class);
-  final TransferRequestService desk = new TransferRequestServiceImpl(new ServiceRequestRepository(db),
-        new RequestMessageRepository(db), access, audit, enrollments, classes,
-      new EnrollmentTransferPolicy(java.time.Clock.systemUTC()), mock(EnrollmentValidationPipelines.class), service);
 
   User account(int id, String code) {
     Role role = new Role();
@@ -66,13 +102,20 @@ class AccountAccessTest {
 
   @BeforeEach
   void prepare() {
+    db = new JdbcTemplate(source);
+    audit = new AuditServiceImpl(audits);
+    access = new PermissionServiceImpl(users, permissions, audit, Optional.empty());
+    desk = new TransferRequestServiceImpl(requests,
+        messages, access, audit, enrollments, classes,
+      new EnrollmentTransferPolicy(java.time.Clock.systemUTC()), mock(EnrollmentValidationPipelines.class), service);
+
     var migration = new ResourceDatabasePopulator(new FileSystemResource("../../data/migrate_user_permissions_mysql.sql"));
     migration.execute(source);
     migration.execute(source);
     new ResourceDatabasePopulator(new FileSystemResource("../../data/migrate_transfer_requests_mysql.sql")).execute(source);
     db.execute("CREATE TABLE payment(enrollment_id INT,status VARCHAR(20))");
     db.execute("CREATE TABLE refund(enrollment_id INT,status VARCHAR(20))");
-    db.execute("CREATE TABLE notification(user_id INT,title VARCHAR(200),content TEXT,notification_type VARCHAR(30),dedup_key VARCHAR(160) UNIQUE,is_read BOOLEAN,created_at TIMESTAMP)");
+    db.execute("CREATE TABLE notification(id INT AUTO_INCREMENT PRIMARY KEY,read_at TIMESTAMP,user_id INT,title VARCHAR(200),content TEXT,notification_type VARCHAR(30),dedup_key VARCHAR(160) UNIQUE,is_read BOOLEAN,created_at TIMESTAMP)");
     when(classes.findById(8)).thenReturn(Optional.of(new Courseclass(8)));
     db.execute("CREATE TABLE `user`(id INT PRIMARY KEY, full_name VARCHAR(150))");
     db.execute("CREATE TABLE courseclass(id INT PRIMARY KEY, class_name VARCHAR(100),class_code VARCHAR(30),start_date DATE)");
@@ -101,7 +144,7 @@ class AccountAccessTest {
   @AfterEach
   void clear() {
     SecurityContextHolder.clearContext();
-    db.execute("SHUTDOWN");
+    db.execute("DROP ALL OBJECTS");
   }
 
   @Test
@@ -149,7 +192,7 @@ class AccountAccessTest {
   @Test
   void defaultPermissionsAndImmediateRevocationAcrossSessions() {
     var initial = access.read(2);
-    var otherSession = new PermissionServiceImpl(users, new AccountPermissionRepository(db), audit, Optional.empty());
+    var otherSession = new PermissionServiceImpl(users, permissions, audit, Optional.empty());
     assertTrue(initial.permissions().containsAll(Set.of("REQUEST_CHAT","TRANSFER_DECIDE","REFUND_CREATE")));
     access.update(2, 0, Set.of("REQUEST_VIEW"), "Chỉ xem");
     assertEquals(Set.of(2), access.blockedConsultants());
@@ -166,6 +209,17 @@ class AccountAccessTest {
     assertTrue(access.blockedConsultants().isEmpty());
     assertTrue(otherSession.allowed(users.findById(2).orElseThrow(), "REFUND_CREATE"));
     assertEquals(2, audit.list(1, 2, null, "UPDATE_PERMISSIONS", "OK", null, null, null).size());
+  }
+
+  @Test
+  void stalePermissionWriteCannotOverwriteNewerRevision() {
+    var now = java.time.Instant.now();
+    permissions.insert(2, "CONSULTANT", "", 1, now);
+    assertTrue(permissions.updateIfCurrent(2, "CONSULTANT", "REQUEST_EDIT", 1, now, 1));
+    assertFalse(permissions.updateIfCurrent(2, "CONSULTANT", "", 1, now, 1));
+    var stored = permissions.findByUserId(2).orElseThrow();
+    assertEquals(2L, stored.revision());
+    assertEquals("REQUEST_EDIT", stored.denied());
   }
 
   @Test
@@ -206,8 +260,8 @@ class AccountAccessTest {
     assertThrows(DuplicateResourceException.class, () -> desk.decide(id, 0, "APPROVE", null));
     assertEquals(2, db.queryForObject("SELECT decided_by FROM service_requests", Integer.class));
     assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM notification", Integer.class));
-    var delivery = new TransferMaintenanceScheduler(new ServiceRequestRepository(db),
-        new TransferNotificationRepository(db), desk, java.time.Clock.systemUTC());
+    var delivery = new TransferMaintenanceScheduler(requests,
+        notifications, desk, java.time.Clock.systemUTC());
     delivery.deliverNotifications();
     delivery.deliverNotifications();
     assertEquals(1, db.queryForObject("SELECT COUNT(*) FROM notification", Integer.class));

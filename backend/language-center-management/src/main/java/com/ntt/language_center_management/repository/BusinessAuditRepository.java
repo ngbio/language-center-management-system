@@ -1,43 +1,42 @@
 package com.ntt.language_center_management.repository;
 
-import java.sql.Timestamp;
+import com.ntt.language_center_management.entity.BusinessAudit;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @RequiredArgsConstructor
 public class BusinessAuditRepository {
-  private final JdbcTemplate db;
+  private final EntityManager em;
 
+  @Transactional
   public void insert(int actorId, String actorName, Integer target, Long request, String action, String result, String detail) {
-    db.update("""
-        INSERT INTO business_audit
-        (actor_id, actor_name, target_user_id, request_id, action_code, result_code, detail, happened_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, actorId, actorName, target, request, action, result, detail, Timestamp.from(Instant.now()));
+    em.persist(new BusinessAudit(actorId, actorName, target, request, action, result, detail));
   }
 
   public List<Map<String, Object>> list(Integer actor, Integer target, Long request, String action,
       String result, Instant from, Instant to, Long before) {
-    StringBuilder sql = new StringBuilder("""
-        SELECT id, actor_id, actor_name, target_user_id, request_id, action_code,
-               result_code, detail, happened_at FROM business_audit WHERE 1=1
-        """);
-    var args = new MapSqlParameterSource();
-    if (actor != null) { sql.append(" AND actor_id=:actor"); args.addValue("actor", actor); }
-    if (target != null) { sql.append(" AND target_user_id=:target"); args.addValue("target", target); }
-    if (request != null) { sql.append(" AND request_id=:request"); args.addValue("request", request); }
-    if (action != null && !action.isBlank()) { sql.append(" AND action_code=:action"); args.addValue("action", action); }
-    if (result != null && !result.isBlank()) { sql.append(" AND result_code=:result"); args.addValue("result", result); }
-    if (from != null) { sql.append(" AND happened_at>=:from"); args.addValue("from", Timestamp.from(from)); }
-    if (to != null) { sql.append(" AND happened_at<=:to"); args.addValue("to", Timestamp.from(to)); }
-    if (before != null) { sql.append(" AND id<:before"); args.addValue("before", before); }
-    return new NamedParameterJdbcTemplate(db).queryForList(sql + " ORDER BY id DESC LIMIT 50", args);
+    var query = em.createQuery("""
+        select a.id as id, a.actorId as actor_id, a.actorName as actor_name,
+               a.targetUserId as target_user_id, a.requestId as request_id, a.actionCode as action_code,
+               a.resultCode as result_code, a.detail as detail, a.happenedAt as happened_at
+        from BusinessAudit a
+        where (:actor is null or a.actorId = :actor) and (:target is null or a.targetUserId = :target)
+          and (:request is null or a.requestId = :request) and (:action is null or a.actionCode = :action)
+          and (:result is null or a.resultCode = :result) and (:start is null or a.happenedAt >= :start)
+          and (:endTime is null or a.happenedAt <= :endTime) and (:before is null or a.id < :before)
+        order by a.id desc
+        """, Tuple.class);
+    return JpaRows.list(query.setParameter("actor", actor).setParameter("target", target)
+        .setParameter("request", request).setParameter("action", action == null || action.isBlank() ? null : action)
+        .setParameter("result", result == null || result.isBlank() ? null : result)
+        .setParameter("start", from).setParameter("endTime", to).setParameter("before", before)
+        .setMaxResults(50));
   }
 }

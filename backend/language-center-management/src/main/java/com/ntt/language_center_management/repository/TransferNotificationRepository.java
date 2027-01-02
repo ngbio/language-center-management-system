@@ -1,31 +1,37 @@
 package com.ntt.language_center_management.repository;
 
+import com.ntt.language_center_management.entity.Notification;
+import com.ntt.language_center_management.entity.User;
+import com.ntt.language_center_management.enums.NotificationType;
 import com.ntt.language_center_management.repository.projection.TransferNotice;
+import jakarta.persistence.EntityManager;
+import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @RequiredArgsConstructor
 public class TransferNotificationRepository {
-  private final JdbcTemplate db;
+  private final EntityManager em;
 
   public List<TransferNotice> findUndelivered(long cursor) {
-    return db.query("""
-        SELECT r.id,r.student_user_id,r.status,r.decision_reason,c.class_name
-        FROM service_requests r LEFT JOIN courseclass c ON c.id=r.target_class_id
-        LEFT JOIN notification n ON n.dedup_key=CONCAT('transfer-decision-',r.id)
-        WHERE r.id>? AND r.status IN ('COMPLETED','REJECTED','EXPIRED') AND n.dedup_key IS NULL
-        ORDER BY r.id LIMIT 100
-        """, (rs, row) -> new TransferNotice(rs.getLong(1), rs.getInt(2), rs.getString(3),
-            rs.getString(4), rs.getString(5)), cursor);
+    return em.createQuery("""
+        select r.id, r.studentUserId, r.status, r.decisionReason, c.className
+        from ServiceRequest r left join Courseclass c on c.id = r.targetClassId
+        where r.id > :cursor and r.status in ('COMPLETED', 'REJECTED', 'EXPIRED')
+          and not exists (select 1 from Notification n
+            where n.dedupKey = concat('transfer-decision-', str(r.id)))
+        order by r.id
+        """, TransferNotice.class).setParameter("cursor", cursor).setMaxResults(100).getResultList();
   }
 
+  @Transactional
   public void insert(long id, int owner, String title, String content) {
-    db.update("""
-        INSERT INTO notification(user_id,title,content,notification_type,dedup_key,is_read,created_at)
-        VALUES (?,?,?,'ENROLLMENT',?,false,CURRENT_TIMESTAMP)
-        """, owner, title, content, "transfer-decision-" + id);
+    var notice = new Notification(null, title, content, NotificationType.ENROLLMENT, false, new Date());
+    notice.setUserId(em.getReference(User.class, owner));
+    notice.setDedupKey("transfer-decision-" + id);
+    em.persist(notice);
   }
 }

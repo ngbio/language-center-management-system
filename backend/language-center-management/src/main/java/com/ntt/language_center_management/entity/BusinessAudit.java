@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-/** Read model. Writes go through the JDBC repository. */
 @Entity
 @Immutable
 @Table(name = "business_audit")
@@ -42,4 +41,16 @@ public class BusinessAudit {
 
   @Column(name = "happened_at", nullable = false, columnDefinition = "TIMESTAMP(3)")
   private Instant happenedAt;
+
+  public BusinessAudit(int actorId, String actorName, Integer target, Long request,
+      String action, String result, String detail) {
+    this.actorId = actorId;
+    this.actorName = actorName;
+    targetUserId = target;
+    requestId = request;
+    actionCode = action;
+    resultCode = result;
+    this.detail = detail;
+    happenedAt = Instant.now();
+  }
 }

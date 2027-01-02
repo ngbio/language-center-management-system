@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
-/** Read model. Writes go through the JDBC repository. */
 @Entity
 @Immutable
 @Table(name = "request_messages")
@@ -37,4 +36,13 @@ public class RequestMessage {
 
   @Column(name = "created_at", nullable = false, columnDefinition = "TIMESTAMP(3)")
   private Instant createdAt;
+
+  public RequestMessage(ServiceRequest request, int sender, String name, String role, String body) {
+    this.request = request;
+    senderId = sender;
+    senderName = name;
+    senderRole = role;
+    this.body = body;
+    createdAt = Instant.now();
+  }
 }
